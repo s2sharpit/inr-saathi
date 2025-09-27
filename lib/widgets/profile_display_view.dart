@@ -23,9 +23,25 @@ class ProfileDisplayView extends StatelessWidget {
 
   Future<void> _handleLogout(BuildContext context) async {
     try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+      
       await AppwriteService().logout();
+      
       if (context.mounted) {
-        // StreamBuilder will automatically navigate to welcome screen
+        // Close loading dialog
+        Navigator.of(context).pop();
+        
+        // Pop the profile screen to go back to main app
+        Navigator.of(context).pop();
+        
+        // StreamBuilder will automatically show welcome screen
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Successfully logged out!'),
@@ -36,6 +52,9 @@ class ProfileDisplayView extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
+        // Close loading dialog if it's open
+        Navigator.of(context).pop();
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error logging out: ${e.toString()}'),
