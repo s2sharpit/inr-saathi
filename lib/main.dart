@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/screens/splash.dart';
 import 'package:heartsafe_inr/screens/welcome.dart';
 import 'package:heartsafe_inr/screens/home.dart';
-import 'package:heartsafe_inr/screens/profile.dart';
-import 'package:heartsafe_inr/screens/auth.dart';
 import 'package:heartsafe_inr/services/appwrite_service.dart';
 
 void main() {
@@ -24,7 +22,7 @@ class MainApp extends StatelessWidget {
       title: 'HeartSafe INR',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF009688), // Deep purple seed color
+          seedColor: const Color(0xFF009688),
           brightness: Brightness.light,
         ),
         scaffoldBackgroundColor:
@@ -48,13 +46,6 @@ class MainApp extends StatelessWidget {
           return const WelcomeScreen();
         },
       ),
-      routes: {
-        '/splash': (context) => const SplashScreen(),
-        '/profile': (context) => const ProfileScreen(),
-        '/auth': (context) => const AuthScreen(),
-        '/home': (context) => const HomeScreen(),
-        '/welcome': (context) => const WelcomeScreen(),
-      },
     );
   }
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/screens/profile.dart';
-import 'package:heartsafe_inr/services/appwrite_service.dart';
 import 'package:heartsafe_inr/widgets/action_bar.dart';
 import 'package:heartsafe_inr/widgets/inr_status.dart';
 import 'package:heartsafe_inr/widgets/med_checklist.dart';
@@ -9,31 +8,6 @@ import 'package:heartsafe_inr/data/history_data.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  Future<void> _handleLogout(BuildContext context) async {
-    try {
-      await AppwriteService().logout();
-      if (context.mounted) {
-        // StreamBuilder will automatically navigate to welcome screen
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Successfully logged out!'),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error logging out: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,26 +31,6 @@ class HomeScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (ctx) => const ProfileScreen()),
               );
             },
-          ),
-          PopupMenuButton(
-            icon: const Icon(Icons.more_vert),
-            onSelected: (value) {
-              if (value == 'logout') {
-                _handleLogout(context);
-              }
-            },
-            itemBuilder: (BuildContext context) => [
-              const PopupMenuItem(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, size: 18),
-                    SizedBox(width: 8),
-                    Text('Logout'),
-                  ],
-                ),
-              ),
-            ],
           ),
         ],
       ),
