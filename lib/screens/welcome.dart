@@ -1,80 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/widgets/feature_card.dart';
-import 'package:heartsafe_inr/screens/home.dart';
 import 'package:heartsafe_inr/screens/auth.dart';
-import 'package:heartsafe_inr/services/appwrite_service.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  final bool isLoggedIn;
-  
-  const WelcomeScreen({super.key, this.isLoggedIn = false});
+  const WelcomeScreen({super.key});
 
   void handleGetStartedAction(BuildContext context) {
-    if (isLoggedIn) {
-      // Navigate to the home screen if logged in
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (ctx) => const HomeScreen(),
-        ),
-      );
-    } else {
-      // Show auth popup if not logged in
-      AuthScreen.showAuthDialog(context);
-    }
-  }
-
-  Future<void> handleLogout(BuildContext context) async {
-    try {
-      await AppwriteService().logout();
-      if (context.mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (ctx) => const AuthScreen(),
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error logging out: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
+    // Show auth popup for non-logged-in users
+    AuthScreen.showAuthDialog(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final seedColor = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: isLoggedIn ? AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          PopupMenuButton(
-            icon: const Icon(Icons.more_vert),
-            onSelected: (value) {
-              if (value == 'logout') {
-                handleLogout(context);
-              }
-            },
-            itemBuilder: (BuildContext context) => [
-              const PopupMenuItem(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, size: 18),
-                    SizedBox(width: 8),
-                    Text('Logout'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ) : null,
       body: Container(
         child: SafeArea(
           child: Padding(
@@ -161,7 +100,7 @@ class WelcomeScreen extends StatelessWidget {
                           elevation: 3,
                         ),
                         child: Text(
-                          isLoggedIn ? "Go to Dashboard" : "Get Started",
+                          "Get Started",
                           style: const TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w700,

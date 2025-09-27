@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/screens/profile.dart';
-import 'package:heartsafe_inr/screens/auth.dart';
 import 'package:heartsafe_inr/services/appwrite_service.dart';
 import 'package:heartsafe_inr/widgets/action_bar.dart';
 import 'package:heartsafe_inr/widgets/inr_status.dart';
@@ -15,9 +14,12 @@ class HomeScreen extends StatelessWidget {
     try {
       await AppwriteService().logout();
       if (context.mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (ctx) => const AuthScreen(),
+        // StreamBuilder will automatically navigate to welcome screen
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Successfully logged out!'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
           ),
         );
       }

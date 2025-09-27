@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/services/appwrite_service.dart';
-import 'package:heartsafe_inr/screens/welcome.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -116,12 +115,16 @@ class _AuthScreenState extends State<AuthScreen>
       }
 
       if (mounted) {
-        // Close the popup dialog and refresh the welcome screen
+        // Close the popup dialog - StreamBuilder will handle navigation automatically
         Navigator.of(context).pop(); // Close the auth dialog
         
-        // Navigate to welcome screen with logged in state
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const WelcomeScreen(isLoggedIn: true)),
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Successfully logged in!'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
         );
       }
     } catch (e) {

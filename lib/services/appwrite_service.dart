@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart';
 
@@ -9,6 +10,16 @@ class AppwriteService {
   late Client _client;
   late Account _account;
   late Databases _databases;
+  
+  // Auth state stream
+  final StreamController<User?> _authStateController = StreamController<User?>.broadcast();
+  User? _currentUser;
+  
+  // Stream getter for auth state changes
+  Stream<User?> get authStateChanges => _authStateController.stream;
+  
+  // Current user getter
+  User? get currentUser => _currentUser;
 
   // Appwrite configuration
   static const String _endpoint = "https://fra.cloud.appwrite.io/v1";
@@ -23,6 +34,21 @@ class AppwriteService {
     
     _account = Account(_client);
     _databases = Databases(_client);
+    
+    // Initialize auth state
+    _checkInitialAuthState();
+  }
+  
+  // Check initial authentication state and start monitoring
+  Future<void> _checkInitialAuthState() async {
+    try {
+      final user = await _account.get();
+      _currentUser = user;
+      _authStateController.add(user);
+    } catch (e) {
+      _currentUser = null;
+      _authStateController.add(null);
+    }
   }
 
   // Authentication methods
@@ -43,6 +69,10 @@ class AppwriteService {
         password: password,
       );
       
+      // Update auth state
+      _currentUser = user;
+      _authStateController.add(user);
+      
       return user;
     } catch (e) {
       print('Error signing up with email: $e');
@@ -56,6 +86,12 @@ class AppwriteService {
         email: email,
         password: password,
       );
+      
+      // Get user info and update auth state
+      final user = await _account.get();
+      _currentUser = user;
+      _authStateController.add(user);
+      
       return session;
     } catch (e) {
       print('Error signing in with email: $e');
@@ -111,6 +147,10 @@ class AppwriteService {
   Future<void> logout() async {
     try {
       await _account.deleteSession(sessionId: 'current');
+      
+      // Update auth state to null
+      _currentUser = null;
+      _authStateController.add(null);
     } catch (e) {
       print('Error logging out: $e');
       rethrow;
@@ -120,6 +160,10 @@ class AppwriteService {
   Future<void> logoutFromAllDevices() async {
     try {
       await _account.deleteSessions();
+      
+      // Update auth state to null
+      _currentUser = null;
+      _authStateController.add(null);
     } catch (e) {
       print('Error logging out from all devices: $e');
       rethrow;
@@ -253,5 +297,10 @@ class AppwriteService {
     } catch (e) {
       return null;
     }
+  }
+  
+  // Dispose method to clean up resources
+  void dispose() {
+    _authStateController.close();
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:heartsafe_inr/screens/splash.dart';
 import 'package:heartsafe_inr/screens/welcome.dart';
+import 'package:heartsafe_inr/screens/home.dart';
 import 'package:heartsafe_inr/screens/profile.dart';
 import 'package:heartsafe_inr/screens/auth.dart';
 import 'package:heartsafe_inr/services/appwrite_service.dart';
@@ -29,60 +31,30 @@ class MainApp extends StatelessWidget {
             Colors.blueGrey.shade50, // Less bright background
         appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFE3EAF6)),
       ),
-      home: const AuthWrapper(),
+      home: StreamBuilder(
+        stream: AppwriteService().authStateChanges,
+        builder: (ctx, snapshot) {
+          // Show splash screen while waiting for auth state
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const SplashScreen();
+          }
+          
+          // If user is authenticated, go to home screen
+          if (snapshot.hasData && snapshot.data != null) {
+            return const HomeScreen();
+          }
+          
+          // If not authenticated, show welcome screen
+          return const WelcomeScreen();
+        },
+      ),
       routes: {
+        '/splash': (context) => const SplashScreen(),
         '/profile': (context) => const ProfileScreen(),
         '/auth': (context) => const AuthScreen(),
-        '/home': (context) => WelcomeScreen(),
+        '/home': (context) => const HomeScreen(),
+        '/welcome': (context) => const WelcomeScreen(),
       },
     );
-  }
-}
-
-class AuthWrapper extends StatefulWidget {
-  const AuthWrapper({super.key});
-
-  @override
-  State<AuthWrapper> createState() => _AuthWrapperState();
-}
-
-class _AuthWrapperState extends State<AuthWrapper> {
-  final _appwriteService = AppwriteService();
-  bool _isLoading = true;
-  bool _isLoggedIn = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _checkAuthState();
-  }
-
-  Future<void> _checkAuthState() async {
-    try {
-      final isLoggedIn = await _appwriteService.isLoggedIn();
-      setState(() {
-        _isLoggedIn = isLoggedIn;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _isLoggedIn = false;
-        _isLoading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
-    // Always show WelcomeScreen first - it will handle navigation based on auth state
-    return WelcomeScreen(isLoggedIn: _isLoggedIn);
   }
 }
