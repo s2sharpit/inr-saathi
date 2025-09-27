@@ -5,15 +5,22 @@ import 'package:heartsafe_inr/screens/auth.dart';
 import 'package:heartsafe_inr/services/appwrite_service.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  final bool isLoggedIn;
+  
+  const WelcomeScreen({super.key, this.isLoggedIn = false});
 
   void handleGetStartedAction(BuildContext context) {
-    // Navigate to the home screen
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (ctx) => const HomeScreen(),
-      ),
-    );
+    if (isLoggedIn) {
+      // Navigate to the home screen if logged in
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (ctx) => const HomeScreen(),
+        ),
+      );
+    } else {
+      // Show auth popup if not logged in
+      AuthScreen.showAuthDialog(context);
+    }
   }
 
   Future<void> handleLogout(BuildContext context) async {
@@ -42,7 +49,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final seedColor = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: AppBar(
+      appBar: isLoggedIn ? AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -67,7 +74,7 @@ class WelcomeScreen extends StatelessWidget {
             ],
           ),
         ],
-      ),
+      ) : null,
       body: Container(
         child: SafeArea(
           child: Padding(
@@ -153,9 +160,9 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                           elevation: 3,
                         ),
-                        child: const Text(
-                          "Get Started",
-                          style: TextStyle(
+                        child: Text(
+                          isLoggedIn ? "Go to Dashboard" : "Get Started",
+                          style: const TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,

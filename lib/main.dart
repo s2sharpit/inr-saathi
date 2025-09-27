@@ -82,6 +82,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
       );
     }
 
-    return _isLoggedIn ? WelcomeScreen() : const AuthScreen();
+    // Always show WelcomeScreen first - it will handle navigation based on auth state
+    return WelcomeScreen(isLoggedIn: _isLoggedIn);
   }
 }
