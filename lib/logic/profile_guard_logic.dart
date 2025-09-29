@@ -9,11 +9,11 @@ class ProfileGuardLogic {
       final data = profileDoc.data;
       return (data['name'] ?? '').toString().trim().isNotEmpty &&
           (data['phone'] ?? '').toString().trim().isNotEmpty &&
-          data['inr_min'] != null &&
-          data['inr_max'] != null &&
+          data['inrMin'] != null &&
+          data['inrMax'] != null &&
           (data['doctor'] ?? '').toString().trim().isNotEmpty &&
-          (data['medication'] ?? '').toString().trim().isNotEmpty &&
-          (data['medicine_time'] ?? '').toString().trim().isNotEmpty;
+          (data['medicine'] ?? '').toString().trim().isNotEmpty &&
+          (data['medicineTime'] ?? '').toString().trim().isNotEmpty;
     } catch (e) {
       return false;
     }

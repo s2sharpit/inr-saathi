@@ -87,6 +87,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profile updated successfully!'), backgroundColor: Colors.green),
       );
+      // Pop the screen if not in forceEdit mode
+      if (!widget.forceEdit && context.mounted) {
+        Navigator.of(context).pop();
+      }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to update profile: $e'), backgroundColor: Colors.red),
