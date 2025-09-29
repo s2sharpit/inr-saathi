@@ -269,23 +269,37 @@ class AppwriteService {
   // Email authentication methods
   Future<User> signUpWithEmail(String email, String password, String name) async {
     try {
+      // 1. Create the account
       final user = await _account.create(
         userId: ID.unique(),
         email: email,
         password: password,
         name: name,
       );
-      
-      // Create email session after signup
+
+      // 2. Create email session after signup
       await _account.createEmailPasswordSession(
         email: email,
         password: password,
       );
-      
-      // Update auth state
+
+      // 3. Update auth state
       _currentUser = user;
       _authStateController.add(user);
-      
+
+      // 4. Use the returned user id to create the user profile
+      final userId = user.$id;
+      final userName = user.name;
+      try {
+        await createUserProfile(
+          userId: userId,
+          name: userName,
+        );
+      } catch (e) {
+        print('Error creating user profile after signup: $e');
+        // Don't rethrow, allow signup to succeed
+      }
+
       return user;
     } catch (e) {
       print('Error signing up with email: $e');
@@ -387,12 +401,6 @@ class AppwriteService {
   Future<Document> createUserProfile({
     required String userId,
     required String name,
-    required String phone,
-    String? medication,
-    String? doctor,
-    String? medicineTime,
-    double? inrMin,
-    double? inrMax,
   }) async {
     try {
       return await _databases.createDocument(
@@ -400,16 +408,8 @@ class AppwriteService {
         collectionId: _userProfilesCollectionId,
         documentId: userId,
         data: {
-          'user_id': userId,
+          '\$id': userId,
           'name': name,
-          'phone': phone,
-          'medication': medication ?? 'Warfarin',
-          'doctor': doctor ?? '',
-          'medicine_time': medicineTime ?? '18:00',
-          'inr_min': inrMin ?? 2.5,
-          'inr_max': inrMax ?? 3.5,
-          'created_at': DateTime.now().toIso8601String(),
-          'updated_at': DateTime.now().toIso8601String(),
         },
       );
     } catch (e) {
@@ -435,24 +435,22 @@ class AppwriteService {
     required String userId,
     String? name,
     String? phone,
-    String? medication,
+    String? medicine,
     String? doctor,
     String? medicineTime,
     double? inrMin,
     double? inrMax,
   }) async {
     try {
-      Map<String, dynamic> data = {
-        'updated_at': DateTime.now().toIso8601String(),
-      };
+      Map<String, dynamic> data = {};
 
       if (name != null) data['name'] = name;
       if (phone != null) data['phone'] = phone;
-      if (medication != null) data['medication'] = medication;
+      if (medicine != null) data['medicine'] = medicine;
       if (doctor != null) data['doctor'] = doctor;
-      if (medicineTime != null) data['medicine_time'] = medicineTime;
-      if (inrMin != null) data['inr_min'] = inrMin;
-      if (inrMax != null) data['inr_max'] = inrMax;
+      if (medicineTime != null) data['medicineTime'] = medicineTime;
+      if (inrMin != null) data['inrMin'] = inrMin;
+      if (inrMax != null) data['inrMax'] = inrMax;
 
       return await _databases.updateDocument(
         databaseId: _databaseId,

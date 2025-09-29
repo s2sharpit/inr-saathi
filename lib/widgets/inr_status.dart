@@ -48,7 +48,7 @@ class INRStatus extends StatelessWidget {
 
     String formattedDateTime;
     if (dateTime != null) {
-      final d = dateTime!;
+      final d = dateTime!.toLocal();
       formattedDateTime = "${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${(d.year % 100).toString().padLeft(2, '0')} - ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
     } else {
       formattedDateTime = "--/--/--";

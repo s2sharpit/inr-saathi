@@ -9,7 +9,8 @@ class ProfileEditForm extends StatelessWidget {
   final RangeValues inrRange;
   final Function(RangeValues) onInrRangeChanged;
   final VoidCallback onSave;
-  final VoidCallback onCancel;
+  final VoidCallback? onCancel;
+  final VoidCallback onMedTimeTap;
 
   const ProfileEditForm({
     super.key,
@@ -22,6 +23,7 @@ class ProfileEditForm extends StatelessWidget {
     required this.onInrRangeChanged,
     required this.onSave,
     required this.onCancel,
+    required this.onMedTimeTap,
   });
 
   @override
@@ -148,13 +150,18 @@ class ProfileEditForm extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: medTimeController,
-                  decoration: InputDecoration(
-                    labelText: 'Medicine Time (HH:mm)',
-                    prefixIcon: Icon(Icons.access_time, color: primary),
+                GestureDetector(
+                  onTap: onMedTimeTap,
+                  child: AbsorbPointer(
+                    child: TextField(
+                      controller: medTimeController,
+                      decoration: InputDecoration(
+                        labelText: 'Medicine Time (HH:mm)',
+                        prefixIcon: Icon(Icons.access_time, color: primary),
+                      ),
+                      keyboardType: TextInputType.datetime,
+                    ),
                   ),
-                  keyboardType: TextInputType.datetime,
                 ),
               ],
             ),
@@ -179,16 +186,17 @@ class ProfileEditForm extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 16),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.cancel),
-              label: const Text('Cancel'),
-              onPressed: onCancel,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                minimumSize: const Size(120, 48),
+            if (onCancel != null)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.cancel),
+                label: const Text('Cancel'),
+                onPressed: onCancel,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primary,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  minimumSize: const Size(120, 48),
+                ),
               ),
-            ),
           ],
         ),
       ],

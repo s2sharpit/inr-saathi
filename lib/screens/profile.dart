@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/widgets/profile_edit_form.dart';
 import 'package:heartsafe_inr/widgets/profile_display_view.dart';
+import 'package:heartsafe_inr/services/appwrite_service.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final bool forceEdit;
+  const ProfileScreen({super.key, this.forceEdit = false});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -36,22 +38,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
-  void _saveEdit() {
-    setState(() {
-      name = _nameController.text;
-      mobile = _mobileController.text;
-      // INR range is set by sliders
-      medication = _medicationController.text;
-      doctor = _doctorController.text;
-      medTime = _medTimeController.text;
-      editing = false;
-    });
+  Future<void> _pickMedTime(BuildContext context) async {
+    final initialTime = _medTimeController.text.isNotEmpty
+        ? TimeOfDay(
+            hour: int.tryParse(_medTimeController.text.split(':')[0]) ?? 18,
+            minute: int.tryParse(_medTimeController.text.split(':')[1]) ?? 0,
+          )
+        : const TimeOfDay(hour: 18, minute: 0);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initialTime,
+    );
+    if (picked != null) {
+      final formatted = picked.hour.toString().padLeft(2, '0') + ':' + picked.minute.toString().padLeft(2, '0');
+      setState(() {
+        _medTimeController.text = formatted;
+      });
+    }
+  }
+
+  Future<void> _saveEdit() async {
+    final userId = await AppwriteService().getUserId();
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('User not found. Please log in again.'), backgroundColor: Colors.red),
+      );
+      return;
+    }
+    try {
+      await AppwriteService().updateUserProfile(
+        userId: userId,
+        name: _nameController.text,
+        phone: _mobileController.text,
+        medicine: _medicationController.text,
+        doctor: _doctorController.text,
+        medicineTime: _medTimeController.text,
+        inrMin: inrRange.start,
+        inrMax: inrRange.end,
+      );
+      setState(() {
+        name = _nameController.text;
+        mobile = _mobileController.text;
+        medication = _medicationController.text;
+        doctor = _doctorController.text;
+        medTime = _medTimeController.text;
+        editing = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully!'), backgroundColor: Colors.green),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update profile: $e'), backgroundColor: Colors.red),
+      );
+    }
   }
 
   void _cancelEdit() {
     setState(() {
       editing = false;
     });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.forceEdit) {
+      editing = true;
+    }
   }
 
   @override
@@ -64,6 +118,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.white,
         foregroundColor: primary,
         elevation: 0,
+        automaticallyImplyLeading: !widget.forceEdit,
       ),
       body: Container(
         color: theme.colorScheme.surface.withOpacity(0.04),
@@ -85,7 +140,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         });
                       },
                       onSave: _saveEdit,
-                      onCancel: _cancelEdit,
+                      onCancel: widget.forceEdit ? null : _cancelEdit,
+                      onMedTimeTap: () => _pickMedTime(context),
                     )
                   : ProfileDisplayView(
                       name: name,

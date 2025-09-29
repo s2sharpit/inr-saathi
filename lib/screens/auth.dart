@@ -112,12 +112,20 @@ class _AuthScreenState extends State<AuthScreen>
           _passwordController.text,
           _nameController.text.trim(),
         );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Profile created successfully!'),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
       }
 
       if (mounted) {
         // Close the popup dialog - StreamBuilder will handle navigation automatically
         Navigator.of(context).pop(); // Close the auth dialog
-        
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
