@@ -26,6 +26,222 @@ class AppwriteService {
   static const String _projectId = "68cfd77e0006d890ae35";
   static const String _databaseId = "heartsafe_db";
   static const String _userProfilesCollectionId = "user_profiles";
+  static const String _inrLogsCollectionId = "inr_logs";
+  static const String _medicationsCollectionId = "medications";
+  static const String _medicationLogsCollectionId = "medication_logs";
+  static const String _remindersCollectionId = "reminders";
+  static const String _healthNotesCollectionId = "health_notes";
+  // INR Logs CRUD
+  Future<Document> createINRLog({
+    required String userId,
+    required double inrValue,
+    required DateTime testDate,
+    String? notes,
+  }) async {
+    try {
+      return await _databases.createDocument(
+        databaseId: _databaseId,
+        collectionId: _inrLogsCollectionId,
+        documentId: ID.unique(),
+        data: {
+          'userId': userId,
+          'inrValue': inrValue,
+          'testDate': testDate.toIso8601String(),
+          if (notes != null) 'notes': notes,
+          'createdAt': DateTime.now().toIso8601String(),
+        },
+      );
+    } catch (e) {
+      print('Error creating INR log: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Document>> listINRLogs(String userId) async {
+    try {
+      final docs = await _databases.listDocuments(
+        databaseId: _databaseId,
+        collectionId: _inrLogsCollectionId,
+        queries: [
+          Query.equal('userId', userId),
+          Query.orderDesc('testDate'),
+        ],
+      );
+      return docs.documents;
+    } catch (e) {
+      print('Error listing INR logs: $e');
+      rethrow;
+    }
+  }
+
+  // Medication Logs CRUD
+  Future<Document> createMedicationLog({
+    required String userId,
+    required String medId,
+    required double dosage,
+    required DateTime intakeDate,
+    required bool taken,
+  }) async {
+    try {
+      return await _databases.createDocument(
+        databaseId: _databaseId,
+        collectionId: _medicationLogsCollectionId,
+        documentId: ID.unique(),
+        data: {
+          'userId': userId,
+          'medId': medId,
+          'dosage': dosage,
+          'intakeDate': intakeDate.toIso8601String(),
+          'taken': taken,
+          'createdAt': DateTime.now().toIso8601String(),
+        },
+      );
+    } catch (e) {
+      print('Error creating medication log: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Document>> listMedicationLogs(String userId) async {
+    try {
+      final docs = await _databases.listDocuments(
+        databaseId: _databaseId,
+        collectionId: _medicationLogsCollectionId,
+        queries: [
+          Query.equal('userId', userId),
+          Query.orderDesc('intakeDate'),
+        ],
+      );
+      return docs.documents;
+    } catch (e) {
+      print('Error listing medication logs: $e');
+      rethrow;
+    }
+  }
+
+  // Medications CRUD
+  Future<Document> createMedication({
+    required String name,
+    String? description,
+  }) async {
+    try {
+      return await _databases.createDocument(
+        databaseId: _databaseId,
+        collectionId: _medicationsCollectionId,
+        documentId: ID.unique(),
+        data: {
+          'name': name,
+          if (description != null) 'description': description,
+          'createdAt': DateTime.now().toIso8601String(),
+        },
+      );
+    } catch (e) {
+      print('Error creating medication: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Document>> listMedications() async {
+    try {
+      final docs = await _databases.listDocuments(
+        databaseId: _databaseId,
+        collectionId: _medicationsCollectionId,
+        queries: [Query.orderDesc('createdAt')],
+      );
+      return docs.documents;
+    } catch (e) {
+      print('Error listing medications: $e');
+      rethrow;
+    }
+  }
+
+  // Reminders CRUD
+  Future<Document> createReminder({
+    required String userId,
+    required String type,
+    String? medId,
+    required DateTime reminderTime,
+    required String repeatPattern,
+    required bool isActive,
+  }) async {
+    try {
+      return await _databases.createDocument(
+        databaseId: _databaseId,
+        collectionId: _remindersCollectionId,
+        documentId: ID.unique(),
+        data: {
+          'userId': userId,
+          'type': type,
+          if (medId != null) 'medId': medId,
+          'reminderTime': reminderTime.toIso8601String(),
+          'repeatPattern': repeatPattern,
+          'isActive': isActive,
+          'createdAt': DateTime.now().toIso8601String(),
+        },
+      );
+    } catch (e) {
+      print('Error creating reminder: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Document>> listReminders(String userId) async {
+    try {
+      final docs = await _databases.listDocuments(
+        databaseId: _databaseId,
+        collectionId: _remindersCollectionId,
+        queries: [
+          Query.equal('userId', userId),
+          Query.orderDesc('reminderTime'),
+        ],
+      );
+      return docs.documents;
+    } catch (e) {
+      print('Error listing reminders: $e');
+      rethrow;
+    }
+  }
+
+  // Health Notes CRUD
+  Future<Document> createHealthNote({
+    required String userId,
+    required String title,
+    required String content,
+  }) async {
+    try {
+      return await _databases.createDocument(
+        databaseId: _databaseId,
+        collectionId: _healthNotesCollectionId,
+        documentId: ID.unique(),
+        data: {
+          'userId': userId,
+          'title': title,
+          'content': content,
+          'createdAt': DateTime.now().toIso8601String(),
+        },
+      );
+    } catch (e) {
+      print('Error creating health note: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Document>> listHealthNotes(String userId) async {
+    try {
+      final docs = await _databases.listDocuments(
+        databaseId: _databaseId,
+        collectionId: _healthNotesCollectionId,
+        queries: [
+          Query.equal('userId', userId),
+          Query.orderDesc('createdAt'),
+        ],
+      );
+      return docs.documents;
+    } catch (e) {
+      print('Error listing health notes: $e');
+      rethrow;
+    }
+  }
 
   void init() {
     _client = Client()

@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:heartsafe_inr/services/appwrite_service.dart';
+import 'package:appwrite/models.dart' as appwrite;
 
 /// Displays the user's warfarin medication schedule, dosage selection, reminders,
 /// and confirmation UI in a glassmorphic card style.
-class MedicationChecklist extends StatefulWidget {
-  final MedicineReminder warfarinReminder;
-  final List<double> warfarinDosages;
 
-  const MedicationChecklist({
-    super.key,
-    required this.warfarinReminder,
-    required this.warfarinDosages,
-  });
+
+class MedicationChecklist extends StatefulWidget {
+  const MedicationChecklist({super.key});
 
   @override
   State<MedicationChecklist> createState() => _MedicationChecklistState();
@@ -34,6 +31,33 @@ class MedicineReminder {
 
 /// State class for MedicationChecklist, manages UI and logic for reminders and dosage.
 class _MedicationChecklistState extends State<MedicationChecklist> {
+  List<appwrite.Document> _medications = [];
+  bool _loading = true;
+  Map<String, double?> _selectedDosage = {};
+  Map<String, bool> _taken = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchMedications();
+  }
+
+  Future<void> _fetchMedications() async {
+    setState(() => _loading = true);
+    try {
+      final meds = await AppwriteService().listMedications();
+      setState(() {
+        _medications = meds;
+        for (final med in meds) {
+          _selectedDosage[med.data['\$id']] = null;
+          _taken[med.data['\$id']] = false;
+        }
+      });
+    } finally {
+      setState(() => _loading = false);
+    }
+  }
+
   Widget _buildCard({required Widget child}) {
     final theme = Theme.of(context);
     return Container(
@@ -49,8 +73,7 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
     );
   }
 
-  /// Builds the header section with medicine name and time.
-  Widget _buildHeader() {
+  Widget _buildHeader(appwrite.Document med) {
     final theme = Theme.of(context);
     return Row(
       children: [
@@ -65,19 +88,20 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                widget.warfarinReminder.name,
+                med.data['name'] ?? 'Medication',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.primary,
                 ),
               ),
-              Text(
-                "Time: ${widget.warfarinReminder.time.format(context)}",
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
+              if (med.data['description'] != null)
+                Text(
+                  med.data['description'],
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -85,38 +109,13 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
     );
   }
 
-  /// Builds the reminder row shown before medicine time.
-  Widget _buildReminderRow(TimeOfDay medTime) {
-    return Row(
-      children: [
-        Icon(Icons.access_time, color: Colors.orange, size: 22),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            "It's almost time for your Warfarin dose at ${medTime.format(context)}.",
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Builds the button to confirm taking medicine now.
-  Widget _buildTakeNowButton(String label) {
-    return ElevatedButton.icon(
-      icon: const Icon(Icons.medication),
-      label: Text(label),
-      onPressed: () {
-        setState(() {
-          warfarinTaken = true;
-        });
-      },
-    );
-  }
-
   /// Builds the dosage selection chips and confirmation UI.
-  Widget _buildDosageSelection() {
+  Widget _buildDosageSelection(appwrite.Document med) {
     final theme = Theme.of(context);
+    final medId = med.data['\$id'];
+    final dosages = (med.data['dosages'] is List)
+        ? List<double>.from((med.data['dosages'] as List).map((e) => (e as num).toDouble()))
+        : <double>[3.0, 3.5, 4.0, 5.0];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -126,7 +125,7 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                "Select today's Warfarin dosage",
+                "Select today's dosage",
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.primary,
@@ -138,33 +137,33 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
         const SizedBox(height: 18),
         Wrap(
           spacing: 12,
-          children: widget.warfarinDosages.map((mg) {
+          children: dosages.map((mg) {
             return ChoiceChip(
               label: Text(
                 "${mg.toStringAsFixed(1)} mg",
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              selected: selectedWarfarinMg == mg,
+              selected: _selectedDosage[medId] == mg,
               onSelected: (selected) {
                 setState(() {
-                  selectedWarfarinMg = selected ? mg : null;
+                  _selectedDosage[medId] = selected ? mg : null;
                 });
               },
               selectedColor: theme.colorScheme.primary.withOpacity(0.2),
               backgroundColor: theme.colorScheme.surface.withOpacity(0.12),
               labelStyle: TextStyle(
-                color: selectedWarfarinMg == mg
+                color: _selectedDosage[medId] == mg
                     ? theme.colorScheme.primary
                     : theme.colorScheme.onSurface.withOpacity(0.7),
               ),
-              elevation: selectedWarfarinMg == mg ? 2 : 0,
+              elevation: _selectedDosage[medId] == mg ? 2 : 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
             );
           }).toList(),
         ),
-        if (selectedWarfarinMg != null)
+        if (_selectedDosage[medId] != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: Row(
@@ -172,7 +171,7 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
                 Icon(Icons.check, color: theme.colorScheme.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  "Selected: ${selectedWarfarinMg!.toStringAsFixed(1)} mg",
+                  "Selected: ${_selectedDosage[medId]!.toStringAsFixed(1)} mg",
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: theme.colorScheme.primary,
@@ -187,10 +186,33 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  onPressed: () {
-                    setState(() {
-                      warfarinTaken = true;
-                    });
+                  onPressed: () async {
+                    final userId = await AppwriteService().getUserId();
+                    if (userId == null || _selectedDosage[medId] == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Invalid user or dosage'), backgroundColor: Colors.red),
+                      );
+                      return;
+                    }
+                    try {
+                      await AppwriteService().createMedicationLog(
+                        userId: userId,
+                        medId: med.$id,
+                        dosage: _selectedDosage[medId]?.toDouble() ?? 0.0,
+                        intakeDate: DateTime.now(),
+                        taken: true,
+                      );
+                      setState(() {
+                        _taken[medId] = true;
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Medication log saved!'), backgroundColor: Colors.green),
+                      );
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error saving medication log: $e'), backgroundColor: Colors.red),
+                      );
+                    }
                   },
                   child: const Text("Confirm Dosage"),
                 ),
@@ -201,112 +223,44 @@ class _MedicationChecklistState extends State<MedicationChecklist> {
     );
   }
 
-  /// Builds the confirmation row after medicine is taken.
-  Widget _buildTakenConfirmation() {
-    return Row(
-      children: [
-        Icon(Icons.check_circle, color: Colors.green, size: 22),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            "Warfarin taken for today.",
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-      ],
-    );
-  }
-
-  bool warfarinTaken = false;
-  double? selectedWarfarinMg;
-  bool notificationShown = false;
-
-  /// Main build method for the checklist widget.
   @override
   Widget build(BuildContext context) {
-    final now = TimeOfDay.now();
-    final medTime = widget.warfarinReminder.time;
-    final nowDuration = Duration(hours: now.hour, minutes: now.minute);
-    final medDuration = Duration(hours: medTime.hour, minutes: medTime.minute);
-    final beforeWindowDuration = medDuration - const Duration(minutes: 30);
-
-    Widget cardContent;
-    List<Widget> section = [_buildHeader(), const SizedBox(height: 18)];
-    if (warfarinTaken) {
-      // Show confirmation if medicine has been taken
-      section.add(_buildTakenConfirmation());
-    } else if (nowDuration < beforeWindowDuration) {
-      // Show info and reminder if it's not yet time for medicine
-      section.add(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_medications.isEmpty) {
+      return _buildCard(child: const Text('No medications found.'));
+    }
+    return Column(
+      children: _medications.map((med) {
+        final medId = med.data['\$id'];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 18.0),
+          child: _buildCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: Colors.grey, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    "Warfarin dose scheduled for ${medTime.format(context)}.",
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
+                _buildHeader(med),
+                const SizedBox(height: 18),
+                _taken[medId] == true
+                    ? Row(
+                        children: [
+                          Icon(Icons.check_circle, color: Colors.green, size: 22),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              "Taken for today.",
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                        ],
+                      )
+                    : _buildDosageSelection(med),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "You will be reminded closer to the time.",
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
-      );
-    } else if (nowDuration >= beforeWindowDuration &&
-        nowDuration < medDuration) {
-      // Show reminder and take now button if it's close to medicine time
-      section.add(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildReminderRow(medTime),
-            const SizedBox(height: 12),
-            _buildTakeNowButton("Do you want to take medicine now?"),
-          ],
-        ),
-      );
-    } else if (nowDuration == medDuration && !notificationShown) {
-      // Show notification and take now button at exact medicine time
-      notificationShown = true;
-      Future.microtask(() {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "It's ${medTime.format(context)}! Time to take your Warfarin.",
             ),
           ),
         );
-      });
-      section.add(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "It's time for your Warfarin dose.",
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            _buildTakeNowButton("Take Warfarin Now"),
-          ],
-        ),
-      );
-    } else if (nowDuration > medDuration) {
-      // Show dosage selection if medicine time has passed
-      section.add(_buildDosageSelection());
-    }
-    cardContent = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: section,
+      }).toList(),
     );
-    return _buildCard(child: cardContent);
   }
 }

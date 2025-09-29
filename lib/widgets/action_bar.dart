@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:heartsafe_inr/services/appwrite_service.dart';
 import 'dart:ui';
 
 class GlassButton extends StatelessWidget {
@@ -51,7 +53,11 @@ class GlassButton extends StatelessWidget {
   }
 }
 
+
 class ActionBar extends StatelessWidget {
+  final VoidCallback? onDataChanged;
+  const ActionBar({Key? key, this.onDataChanged}) : super(key: key);
+
   void _showEntryDialog({
     required BuildContext context,
     required String title,
@@ -166,7 +172,7 @@ class ActionBar extends StatelessWidget {
       },
     );
   }
-  const ActionBar({super.key});
+
 
   @override
   Widget build(BuildContext context) {
@@ -187,8 +193,33 @@ class ActionBar extends StatelessWidget {
                   controller: inrController,
                   labelText: 'INR Value',
                   isINR: true,
-                  onSave: (value, date, time) {
-                    // Save INR value logic here
+                  onSave: (value, date, time) async {
+                    final contextScaffold = context;
+                    final userId = await AppwriteService().getUserId();
+                    final doubleValue = double.tryParse(value);
+                    if (userId == null || doubleValue == null) {
+                      ScaffoldMessenger.of(contextScaffold).showSnackBar(
+                        const SnackBar(content: Text('Invalid user or INR value'), backgroundColor: Colors.red),
+                      );
+                      return;
+                    }
+                    final DateTime testDate = DateTime(
+                      date.year, date.month, date.day, time.hour, time.minute);
+                    try {
+                      await AppwriteService().createINRLog(
+                        userId: userId,
+                        inrValue: doubleValue,
+                        testDate: testDate,
+                      );
+                      ScaffoldMessenger.of(contextScaffold).showSnackBar(
+                        const SnackBar(content: Text('INR value saved!'), backgroundColor: Colors.green),
+                      );
+                      if (onDataChanged != null) onDataChanged!();
+                    } catch (e) {
+                      ScaffoldMessenger.of(contextScaffold).showSnackBar(
+                        SnackBar(content: Text('Error saving INR: $e'), backgroundColor: Colors.red),
+                      );
+                    }
                   },
                 );
               },
@@ -208,8 +239,31 @@ class ActionBar extends StatelessWidget {
                   labelText: 'Health Note',
                   hintText: 'e.g. fever, cough, injury',
                   isINR: false,
-                  onSave: (value, date, time) {
-                    // Save health note logic here
+                  onSave: (value, date, time) async {
+                    final contextScaffold = context;
+                    final userId = await AppwriteService().getUserId();
+                    if (userId == null || value.trim().isEmpty) {
+                      ScaffoldMessenger.of(contextScaffold).showSnackBar(
+                        const SnackBar(content: Text('Invalid user or note'), backgroundColor: Colors.red),
+                      );
+                      return;
+                    }
+                    // createdAt is not used, so skip
+                    try {
+                      await AppwriteService().createHealthNote(
+                        userId: userId,
+                        title: value.trim(),
+                        content: '', // You can extend dialog to accept content if needed
+                      );
+                      ScaffoldMessenger.of(contextScaffold).showSnackBar(
+                        const SnackBar(content: Text('Health note saved!'), backgroundColor: Colors.green),
+                      );
+                      if (onDataChanged != null) onDataChanged!();
+                    } catch (e) {
+                      ScaffoldMessenger.of(contextScaffold).showSnackBar(
+                        SnackBar(content: Text('Error saving note: $e'), backgroundColor: Colors.red),
+                      );
+                    }
                   },
                 );
               },
