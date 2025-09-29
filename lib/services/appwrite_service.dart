@@ -35,7 +35,6 @@ class AppwriteService {
   Future<Document> createINRLog({
     required String userId,
     required double inrValue,
-    required DateTime testDate,
     String? notes,
   }) async {
     try {
@@ -46,9 +45,7 @@ class AppwriteService {
         data: {
           'userId': userId,
           'inrValue': inrValue,
-          'testDate': testDate.toIso8601String(),
           if (notes != null) 'notes': notes,
-          'createdAt': DateTime.now().toIso8601String(),
         },
       );
     } catch (e) {
@@ -64,7 +61,7 @@ class AppwriteService {
         collectionId: _inrLogsCollectionId,
         queries: [
           Query.equal('userId', userId),
-          Query.orderDesc('testDate'),
+          Query.orderDesc('\$createdAt'),
         ],
       );
       return docs.documents;

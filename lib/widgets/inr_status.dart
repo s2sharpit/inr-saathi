@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
 
 class INRStatus extends StatelessWidget {
-  final String dateTime;
-  final double inrValue;
+  final DateTime? dateTime;
+  final double? inrValue;
   final double minTarget;
   final double maxTarget;
 
@@ -16,7 +15,8 @@ class INRStatus extends StatelessWidget {
   });
 
   /// Get color based on INR value and target range
-  Color getStatusColor(double inr, double min, double max) {
+  Color getStatusColor(double? inr, double min, double max) {
+    if (inr == null) return Colors.grey;
     if (inr < min) {
       return Colors.orange;
     } else if (inr > max) {
@@ -32,15 +32,26 @@ class INRStatus extends StatelessWidget {
 
     String statusText;
     IconData statusIcon;
-    if (inrValue < minTarget) {
+    if (inrValue == null) {
+      statusText = "No Data";
+      statusIcon = Icons.help_outline;
+    } else if (inrValue! < minTarget) {
       statusText = "Below Range";
       statusIcon = Icons.arrow_downward;
-    } else if (inrValue > maxTarget) {
+    } else if (inrValue! > maxTarget) {
       statusText = "Above Range";
       statusIcon = Icons.arrow_upward;
     } else {
       statusText = "Within Range";
       statusIcon = Icons.check_circle;
+    }
+
+    String formattedDateTime;
+    if (dateTime != null) {
+      final d = dateTime!;
+      formattedDateTime = "${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${(d.year % 100).toString().padLeft(2, '0')} - ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
+    } else {
+      formattedDateTime = "--/--/--";
     }
 
     return ClipRRect(
@@ -110,7 +121,7 @@ class INRStatus extends StatelessWidget {
                     Icon(Icons.calendar_today, size: 18, color: Colors.grey.shade500),
                     const SizedBox(width: 6),
                     Text(
-                      dateTime,
+                      formattedDateTime,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade700),
                     ),
                   ],
@@ -120,7 +131,7 @@ class INRStatus extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        inrValue.toString(),
+                        inrValue != null ? inrValue.toString() : '--',
                         style: TextStyle(
                           color: statusColor,
                           fontSize: 54,

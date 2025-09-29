@@ -65,10 +65,8 @@ class ActionBar extends StatelessWidget {
     required String labelText,
     String? hintText,
     bool isINR = false,
-    void Function(String value, DateTime date, TimeOfDay time)? onSave,
+    void Function(String value)? onSave,
   }) {
-    DateTime selectedDate = DateTime.now();
-    TimeOfDay selectedTime = TimeOfDay.now();
     String? errorText;
     showDialog(
       context: context,
@@ -101,48 +99,6 @@ class ActionBar extends StatelessWidget {
                           }
                         : null,
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () async {
-                            final picked = await showDatePicker(
-                              context: dialogContext,
-                              initialDate: selectedDate,
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime(2100),
-                            );
-                            if (picked != null) {
-                              setState(() => selectedDate = picked);
-                            }
-                          },
-                          child: Chip(
-                            label: Text('Date: ${selectedDate.year}/${selectedDate.month}/${selectedDate.day}', style: const TextStyle(fontWeight: FontWeight.w500)),
-                            backgroundColor: Colors.grey.shade200,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: InkWell(
-                          onTap: () async {
-                            final picked = await showTimePicker(
-                              context: dialogContext,
-                              initialTime: selectedTime,
-                            );
-                            if (picked != null) {
-                              setState(() => selectedTime = picked);
-                            }
-                          },
-                          child: Chip(
-                            label: Text('Time: ${selectedTime.format(dialogContext)}', style: const TextStyle(fontWeight: FontWeight.w500)),
-                            backgroundColor: Colors.grey.shade200,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
               actions: [
@@ -160,7 +116,7 @@ class ActionBar extends StatelessWidget {
                         return;
                       }
                     }
-                    onSave?.call(controller.text, selectedDate, selectedTime);
+                    onSave?.call(controller.text);
                     Navigator.of(dialogContext).pop();
                   },
                   child: const Text('Save'),
@@ -193,7 +149,7 @@ class ActionBar extends StatelessWidget {
                   controller: inrController,
                   labelText: 'INR Value',
                   isINR: true,
-                  onSave: (value, date, time) async {
+                  onSave: (value) async {
                     final contextScaffold = context;
                     final userId = await AppwriteService().getUserId();
                     final doubleValue = double.tryParse(value);
@@ -203,13 +159,10 @@ class ActionBar extends StatelessWidget {
                       );
                       return;
                     }
-                    final DateTime testDate = DateTime(
-                      date.year, date.month, date.day, time.hour, time.minute);
                     try {
                       await AppwriteService().createINRLog(
                         userId: userId,
                         inrValue: doubleValue,
-                        testDate: testDate,
                       );
                       ScaffoldMessenger.of(contextScaffold).showSnackBar(
                         const SnackBar(content: Text('INR value saved!'), backgroundColor: Colors.green),
@@ -239,7 +192,7 @@ class ActionBar extends StatelessWidget {
                   labelText: 'Health Note',
                   hintText: 'e.g. fever, cough, injury',
                   isINR: false,
-                  onSave: (value, date, time) async {
+                  onSave: (value) async {
                     final contextScaffold = context;
                     final userId = await AppwriteService().getUserId();
                     if (userId == null || value.trim().isEmpty) {
@@ -248,7 +201,6 @@ class ActionBar extends StatelessWidget {
                       );
                       return;
                     }
-                    // createdAt is not used, so skip
                     try {
                       await AppwriteService().createHealthNote(
                         userId: userId,

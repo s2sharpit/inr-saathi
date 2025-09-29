@@ -5,7 +5,6 @@ import 'package:heartsafe_inr/widgets/inr_status.dart';
 import 'package:heartsafe_inr/widgets/med_checklist.dart';
 import 'package:heartsafe_inr/widgets/history.dart';
 import 'package:heartsafe_inr/services/appwrite_service.dart';
-import 'package:heartsafe_inr/models/history_event.dart';
 
 
 
@@ -18,7 +17,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _loading = true;
-  List<HistoryEvent> _historyEvents = [];
+  List<dynamic> _inrLogs = [];
+  List<dynamic> _medLogs = [];
+  List<dynamic> _notes = [];
   double? _latestInrValue;
   DateTime? _latestInrDate;
   double _minTarget = 2.5;
@@ -44,63 +45,18 @@ class _HomeScreenState extends State<HomeScreen> {
       final inrLogs = await AppwriteService().listINRLogs(userId);
       final medLogs = await AppwriteService().listMedicationLogs(userId);
       final notes = await AppwriteService().listHealthNotes(userId);
-      List<HistoryEvent> events = [];
 
-      // INR logs
-      for (final log in inrLogs) {
-        final value = (log.data['inrValue'] as num).toDouble();
-        final date = DateTime.parse(log.data['testDate']);
-        String status;
-        if (value < _minTarget) {
-          status = "Below Range";
-        } else if (value > _maxTarget) {
-          status = "Above Range";
-        } else {
-          status = "Within Range";
-        }
-        events.add(HistoryEvent(
-          date: "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year % 100}",
-          description: "INR reading: $value ($status)",
-          icon: value < _minTarget ? Icons.arrow_downward : value > _maxTarget ? Icons.arrow_upward : Icons.check_circle,
-          color: value < _minTarget ? Colors.orange : value > _maxTarget ? Colors.red : Colors.green,
-        ));
-      }
-
-      // Medication logs
-      for (final log in medLogs) {
-        final date = DateTime.parse(log.data['intakeDate']);
-        final medName = log.data['medId'] ?? 'Medication';
-        final dosage = log.data['dosage'] ?? '';
-        final taken = log.data['taken'] == true;
-        events.add(HistoryEvent(
-          date: "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year % 100}",
-          description: taken ? "$medName taken: $dosage" : "$medName missed: $dosage",
-          icon: taken ? Icons.medication : Icons.warning,
-          color: taken ? Colors.blue : Colors.red,
-        ));
-      }
-
-      // Health notes
-      for (final note in notes) {
-        final date = DateTime.parse(note.data['createdAt']);
-        final title = note.data['title'] ?? 'Note';
-        events.add(HistoryEvent(
-          date: "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year % 100}",
-          description: "Note: $title",
-          icon: Icons.note,
-          color: Colors.purple,
-        ));
-      }
-
-      // Sort by date descending (string sort is ok for now)
-      events.sort((a, b) => b.date.compareTo(a.date));
       // Latest INR for INRStatus
       if (inrLogs.isNotEmpty) {
         final latest = inrLogs.first;
         _latestInrValue = (latest.data['inrValue'] as num).toDouble();
-        _latestInrDate = DateTime.parse(latest.data['testDate']);
+        _latestInrDate = DateTime.parse(latest.data['\$createdAt']);
       }
-      setState(() => _historyEvents = events);
+      setState(() {
+        _inrLogs = inrLogs;
+        _medLogs = medLogs;
+        _notes = notes;
+      });
     } finally {
       setState(() => _loading = false);
     }
@@ -132,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: Container(
-        color: theme.colorScheme.surface.withOpacity(0.04),
+        color: theme.colorScheme.surface.withAlpha(10),
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(
@@ -142,10 +98,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       INRStatus(
-                        dateTime: _latestInrDate != null
-                            ? "${_latestInrDate!.day.toString().padLeft(2, '0')}/${_latestInrDate!.month.toString().padLeft(2, '0')}/${_latestInrDate!.year % 100} - ${_latestInrDate!.hour.toString().padLeft(2, '0')}:${_latestInrDate!.minute.toString().padLeft(2, '0')}"
-                            : "--/--/--",
-                        inrValue: _latestInrValue ?? 0.0,
+                        dateTime: _latestInrDate,
+                        inrValue: _latestInrValue,
                         minTarget: _minTarget,
                         maxTarget: _maxTarget,
                       ),
@@ -154,7 +108,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 20),
                       const MedicationChecklist(),
                       const SizedBox(height: 20),
-                      HistorySection(events: _historyEvents),
+                      HistorySection(
+                        inrLogs: _inrLogs,
+                        medLogs: _medLogs,
+                        notes: _notes,
+                        minTarget: _minTarget,
+                        maxTarget: _maxTarget,
+                      ),
                     ],
                   ),
                 ),
