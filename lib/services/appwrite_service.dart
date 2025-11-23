@@ -230,7 +230,7 @@ class AppwriteService {
         collectionId: _healthNotesCollectionId,
         queries: [
           Query.equal('userId', userId),
-          Query.orderDesc('createdAt'),
+          Query.orderDesc('\$createdAt'),
         ],
       );
       return docs.documents;
