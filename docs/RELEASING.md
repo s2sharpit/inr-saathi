@@ -82,6 +82,13 @@ access per job.
 4. Check Play Console → **Testing → Closed testing → Alpha** for version `0.x.y` with
    version code `VERSION_CODE_OFFSET + run number`.
 
+## Run the upload by hand (retry a failed release)
+
+GitHub → **Actions → Release → Run workflow** → pick the track (`alpha` = Closed testing,
+`internal`) → **Run workflow**. It builds the current `main` with a new version code
+and uploads it. Use it when a release's upload failed: re-running the old run uses
+that commit's files, so a fix pushed since won't apply.
+
 ## Manual upload (fallback)
 
 To upload by hand from this machine, which needs `android/key.properties`:

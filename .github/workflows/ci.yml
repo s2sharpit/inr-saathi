@@ -30,6 +30,9 @@ jobs:
           channel: stable
           cache: true
 
+      # Make Flutter build with the JDK installed above, not the runner's default.
+      - run: flutter config --jdk-dir="$JAVA_HOME"
+
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
