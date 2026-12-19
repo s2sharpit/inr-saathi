@@ -49,7 +49,7 @@ Secrets:
 
 | Name | Value |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | The upload keystore, base64 on one line: `base64 -w0 inr-saathi-upload.jks` |
+| `ANDROID_KEYSTORE_BASE64` | The upload keystore as base64. Windows (PowerShell): `[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\Users\s2sharpit\keystores\inr-saathi-upload.jks')) \| Set-Clipboard`, then paste. macOS/Linux: `base64 -w0 inr-saathi-upload.jks` |
 | `ANDROID_KEYSTORE_PASSWORD` | `storePassword` from `android/key.properties` |
 | `ANDROID_KEY_PASSWORD` | `keyPassword` from `android/key.properties` |
 | `ANDROID_KEY_ALIAS` | `upload` |
@@ -59,7 +59,7 @@ Variables:
 
 | Name | Required | Value |
 |---|---|---|
-| `VERSION_CODE_OFFSET` | yes | Above any version code ever uploaded, by hand or otherwise, e.g. `100` |
+| `VERSION_CODE_OFFSET` | no | Above any version code ever uploaded by hand. Default `100`. Put it on the **Variables** tab (a secret with the same name also works) |
 | `PLAY_RELEASE_TRACK` | no | Track for releases. Default `alpha` (Closed testing); later `production` |
 | `PLAY_RELEASE_STATUS` | no | Default `completed`; `draft` if Play rejects uploads (see Troubleshooting) |
 
@@ -99,9 +99,11 @@ below `VERSION_CODE_OFFSET` so they never collide with CI's.
 |---|---|
 | `release-please failed: GitHub Actions is not permitted to create or approve pull requests` | Setup step 3 isn't done. Tick the setting, then in the failed run click **Re-run failed jobs**. Release-please reuses its pushed branch and opens the PR, then deploy runs. Re-running is safe: the failed run never uploaded. |
 | `Version code N has already been used` | The code was taken by an earlier upload. In CI, raise `VERSION_CODE_OFFSET` above the highest code in Play Console and re-run. By hand, build with a higher `--build-number`. Re-running a *successful* run always hits this, so re-run only failed uploads. |
-| `Set the VERSION_CODE_OFFSET repository variable` | Add the variable (setup step 2). |
+| `VERSION_CODE_OFFSET must be a whole number` | The variable or secret holds something other than digits (a space, quotes). Fix the value. If it is unset, CI uses `100`. |
 | Upload fails because the app is a draft or was never published | Set `PLAY_RELEASE_STATUS=draft`, re-run the failed job, then roll out the draft release from Play Console. |
 | `The caller does not have permission` / 403 from Play | The service account isn't invited in Play Console, lacks release permission for this app, or the API isn't enabled (setup step 1). Invites can take a few minutes to apply. |
+| `base64: error: invalid input` | The secret isn't clean base64 (certutil BEGIN/END lines, line breaks, extra text). Re-create it in PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\path\to\upload.jks')) \| Set-Clipboard`, then paste it as the secret. |
+| `doesn't decode to a keystore that opens` | The keystore secret is wrong or truncated, or `ANDROID_KEYSTORE_PASSWORD` doesn't match it. |
 | Bundle signed with the wrong key / upload certificate mismatch | `ANDROID_KEYSTORE_BASE64` isn't the upload keystore, or the alias or passwords are wrong. Re-encode the `.jks` with `base64 -w0`. |
 | `CI` fails at `dart format` | Run `dart format lib test` locally and commit. |
 | Release-please PR shows no checks | Expected: PRs created by `GITHUB_TOKEN` don't trigger other workflows. It only changes the version and changelog. |
