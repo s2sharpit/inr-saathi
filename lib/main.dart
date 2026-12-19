@@ -1,15 +1,21 @@
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:heartsafe_inr/screens/splash.dart';
-import 'package:heartsafe_inr/screens/welcome.dart';
-import 'package:heartsafe_inr/screens/home.dart';
-import 'package:heartsafe_inr/services/appwrite_service.dart';
-import 'package:heartsafe_inr/logic/profile_guard_logic.dart';
-import 'package:heartsafe_inr/screens/profile.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' show Intl;
+
+import 'data/database.dart';
+import 'data/repositories.dart';
+import 'l10n/l10n.dart';
+import 'screens/profile.dart';
+import 'screens/shell.dart';
+import 'screens/splash.dart';
+import 'screens/welcome.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Initialize Appwrite service
-  AppwriteService().init();
+  // All data is stored on this device in a local SQLite database.
+  AppData.init(AppDatabase(driftDatabase(name: 'heartsafe')));
   runApp(const MainApp());
 }
 
@@ -18,69 +24,52 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'HeartSafe INR',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF009688),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor:
-            Colors.blueGrey.shade50, // Less bright background
-        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFE3EAF6)),
-      ),
-      home: StreamBuilder(
-        stream: AppwriteService().authStateChanges,
-        builder: (ctx, snapshot) {
-          // Show splash screen while waiting for auth state
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const SplashScreen();
-          }
-
-          // If user is authenticated, check profile completeness
-          if (snapshot.hasData && snapshot.data != null) {
-            return FutureBuilder<bool>(
-              future: _checkProfileComplete(),
-              builder: (context, profileSnapshot) {
-                if (profileSnapshot.connectionState == ConnectionState.waiting) {
-                  return const SplashScreen();
-                }
-                if (profileSnapshot.hasData && profileSnapshot.data == false) {
-                  // Show profile screen in edit mode (force completion)
-                  return _ForceProfileEditScreen();
-                }
-                // Profile complete, show home
-                return const HomeScreen();
-              },
-            );
-          }
-
-          // If not authenticated, show welcome screen
-          return const WelcomeScreen();
-        },
-      ),
-    );
-  }
-}
-
-Future<bool> _checkProfileComplete() async {
-  return await ProfileGuardLogic.isProfileComplete();
-}
-
-class _ForceProfileEditScreen extends StatefulWidget {
-  @override
-  State<_ForceProfileEditScreen> createState() => _ForceProfileEditScreenState();
-}
-
-class _ForceProfileEditScreenState extends State<_ForceProfileEditScreen> {
-  bool editing = true;
-
-  @override
-  Widget build(BuildContext context) {
-    // Always show ProfileScreen in edit mode, user cannot leave until profile is complete
-    return WillPopScope(
-      onWillPop: () async => false, // Prevent back navigation
-      child: ProfileScreen(forceEdit: true),
+    // The chosen language ('en', 'hi') or null to follow the phone.
+    return StreamBuilder<String?>(
+      stream: AppData.instance.settings.watch(SettingsRepository.locale),
+      builder: (context, localeSnap) {
+        final code = localeSnap.data;
+        return MaterialApp(
+          onGenerateTitle: (context) => context.l.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.system,
+          locale: code == null ? null : Locale(code),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) {
+            // Date formats (month and day names) follow the app's language.
+            Intl.defaultLocale = Localizations.localeOf(context).languageCode;
+            return child!;
+          },
+          // The local profile decides where the user lands: no profile ->
+          // welcome, incomplete profile -> forced profile edit, otherwise ->
+          // the tab shell.
+          home: StreamBuilder<UserProfile?>(
+            stream: AppData.instance.profile.watch(),
+            builder: (ctx, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const SplashScreen();
+              }
+              final profile = snapshot.data;
+              if (profile == null) return const WelcomeScreen();
+              if (!ProfileRepository.isComplete(profile)) {
+                return const PopScope(
+                  canPop: false,
+                  child: ProfileScreen(forceEdit: true),
+                );
+              }
+              return const AppShell();
+            },
+          ),
+        );
+      },
     );
   }
 }

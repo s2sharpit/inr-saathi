@@ -1,0 +1,613 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hindi (`hi`).
+class AppLocalizationsHi extends AppLocalizations {
+  AppLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get appName => 'INR साथी';
+
+  @override
+  String get tabToday => 'आज';
+
+  @override
+  String get tabInr => 'INR';
+
+  @override
+  String get tabMeds => 'दवाइयाँ';
+
+  @override
+  String get tabHistory => 'इतिहास';
+
+  @override
+  String get medicinesTitle => 'दवाइयाँ';
+
+  @override
+  String get profile => 'प्रोफ़ाइल';
+
+  @override
+  String get setUpProfile => 'अपनी प्रोफ़ाइल बनाएँ';
+
+  @override
+  String get editProfile => 'प्रोफ़ाइल बदलें';
+
+  @override
+  String get openProfile => 'प्रोफ़ाइल खोलें';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get delete => 'मिटाएँ';
+
+  @override
+  String get edit => 'बदलें';
+
+  @override
+  String get undo => 'वापस लें';
+
+  @override
+  String get hide => 'छिपाएँ';
+
+  @override
+  String get gotIt => 'ठीक है';
+
+  @override
+  String get saveChanges => 'बदलाव सेव करें';
+
+  @override
+  String couldNotSave(String error) {
+    return 'सेव नहीं हो सका: $error';
+  }
+
+  @override
+  String get today => 'आज';
+
+  @override
+  String get yesterday => 'कल';
+
+  @override
+  String daysAgo(int count) {
+    return '$count दिन पहले';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes मिनट';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '$hours घंटे';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours घंटे $minutes मिनट';
+  }
+
+  @override
+  String get greetingMorning => 'सुप्रभात';
+
+  @override
+  String get greetingAfternoon => 'नमस्ते';
+
+  @override
+  String get greetingEvening => 'शुभ संध्या';
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get bandBelow => 'सीमा से कम';
+
+  @override
+  String get bandWithin => 'सीमा में';
+
+  @override
+  String get bandAbove => 'सीमा से ज़्यादा';
+
+  @override
+  String get latestInr => 'ताज़ा INR';
+
+  @override
+  String get noReadingsTitle => 'अभी तक कोई INR रीडिंग नहीं';
+
+  @override
+  String get noReadingsMessage =>
+      'अपनी स्थिति देखने के लिए अपना ताज़ा INR टेस्ट नतीजा जोड़ें।';
+
+  @override
+  String get addInr => 'INR जोड़ें';
+
+  @override
+  String get addNote => 'नोट जोड़ें';
+
+  @override
+  String yourTargetRange(String min, String max) {
+    return 'आपकी लक्ष्य सीमा: $min – $max';
+  }
+
+  @override
+  String get outsideRangeContactDoctor =>
+      'आपकी लक्ष्य सीमा से बाहर — अपने डॉक्टर से संपर्क करें।';
+
+  @override
+  String inrTestDue(int days) {
+    return 'आपका पिछला INR टेस्ट $days दिन पहले हुआ था। शायद नया टेस्ट कराने का समय है।';
+  }
+
+  @override
+  String trendUp(String diff, String previous, String date) {
+    return '$date के $previous से $diff ज़्यादा';
+  }
+
+  @override
+  String trendDown(String diff, String previous, String date) {
+    return '$date के $previous से $diff कम';
+  }
+
+  @override
+  String trendSame(String previous, String date) {
+    return '$date के $previous जितना ही';
+  }
+
+  @override
+  String gaugeSemantics(String value, String min, String max, String band) {
+    return 'INR $value. लक्ष्य सीमा $min से $max. $band.';
+  }
+
+  @override
+  String get todaysDoses => 'आज की खुराक';
+
+  @override
+  String get disclaimerShort =>
+      'सिर्फ़ रिकॉर्ड रखने के लिए। खुराक बदलने से पहले हमेशा अपने डॉक्टर से पूछें।';
+
+  @override
+  String get gettingStarted => 'शुरुआत करें';
+
+  @override
+  String get stepAddInr => 'अपना पिछला INR नतीजा जोड़ें';
+
+  @override
+  String get stepMarkDose => 'अपनी पहली खुराक को ली गई के रूप में दर्ज करें';
+
+  @override
+  String get backupNudgeTitle => 'आपके रिकॉर्ड सिर्फ़ इसी फ़ोन पर हैं';
+
+  @override
+  String get backupNudgeBody =>
+      'अगर यह फ़ोन खो जाए या ऐप हटा दिया जाए, तो आपका INR इतिहास और खुराक रिकॉर्ड मिट जाएँगे। ऑनलाइन बैकअप जल्द आ रहा है।';
+
+  @override
+  String get noMedicinesTitle => 'अभी कोई दवा नहीं';
+
+  @override
+  String get noMedicinesMessage => 'अपनी प्रोफ़ाइल में अपनी दवा जोड़ें।';
+
+  @override
+  String doseDueAt(String time) {
+    return '$time बजे लेनी है';
+  }
+
+  @override
+  String get doseNotTakenYet => 'आज अभी नहीं ली';
+
+  @override
+  String doseOverdue(String duration) {
+    return 'देर हो गई · $duration';
+  }
+
+  @override
+  String doseMissed(String time) {
+    return 'छूट गई · $time बजे लेनी थी। अगर आपने ली है तो अब भी दर्ज कर सकते हैं।';
+  }
+
+  @override
+  String takenButton(String dose) {
+    return 'ले ली: $dose';
+  }
+
+  @override
+  String get differentDose => 'अलग खुराक?';
+
+  @override
+  String get chooseTodaysDose => 'आज की खुराक चुनें';
+
+  @override
+  String get chooseADose => 'खुराक चुनें';
+
+  @override
+  String markDoseTaken(String dose) {
+    return '$dose ली गई दर्ज करें';
+  }
+
+  @override
+  String doseMarkedTaken(String medicine, String dose) {
+    return '$medicine $dose ली गई दर्ज हुई';
+  }
+
+  @override
+  String takenDoseAt(String dose, String time) {
+    return 'ले ली · $dose, $time बजे';
+  }
+
+  @override
+  String get addInrTitle => 'INR रीडिंग जोड़ें';
+
+  @override
+  String get editInrTitle => 'INR रीडिंग बदलें';
+
+  @override
+  String get inrValueLabel => 'INR मान';
+
+  @override
+  String get inrValueHint => 'जैसे 2.5';
+
+  @override
+  String get inrValueError => '0.5 और 10 के बीच का मान डालें।';
+
+  @override
+  String get measuredLabel => 'टेस्ट की तारीख';
+
+  @override
+  String get saveReading => 'रीडिंग सेव करें';
+
+  @override
+  String get areYouSure => 'क्या आप पक्का हैं?';
+
+  @override
+  String unusualInr(String value) {
+    return '$value एक असामान्य INR मान है। कृपया अपनी रिपोर्ट पर नंबर जाँच लें।';
+  }
+
+  @override
+  String get checkAgain => 'दोबारा जाँचें';
+
+  @override
+  String get saveAnyway => 'फिर भी सेव करें';
+
+  @override
+  String inrSaved(String value) {
+    return 'INR $value सेव हुआ';
+  }
+
+  @override
+  String get readingUpdated => 'रीडिंग बदल दी गई';
+
+  @override
+  String get readingDeleted => 'रीडिंग मिटा दी गई';
+
+  @override
+  String get deleteReading => 'रीडिंग मिटाएँ';
+
+  @override
+  String get deleteReadingTitle => 'यह रीडिंग मिटाएँ?';
+
+  @override
+  String get deleteReadingMessage =>
+      'यह INR रीडिंग आपके इतिहास से हटा दी जाएगी।';
+
+  @override
+  String get addNoteTitle => 'नोट जोड़ें';
+
+  @override
+  String get editNoteTitle => 'नोट बदलें';
+
+  @override
+  String get noteTitleLabel => 'शीर्षक';
+
+  @override
+  String get noteTitleHint => 'जैसे नकसीर, नई दवा, खाने में बदलाव';
+
+  @override
+  String get noteTitleError => 'कृपया शीर्षक लिखें।';
+
+  @override
+  String get noteBodyLabel => 'विवरण (वैकल्पिक)';
+
+  @override
+  String get saveNote => 'नोट सेव करें';
+
+  @override
+  String get noteSaved => 'नोट सेव हुआ';
+
+  @override
+  String get noteUpdated => 'नोट बदल दिया गया';
+
+  @override
+  String get noteDeleted => 'नोट मिटा दिया गया';
+
+  @override
+  String get deleteNote => 'नोट मिटाएँ';
+
+  @override
+  String get deleteNoteTitle => 'यह नोट मिटाएँ?';
+
+  @override
+  String get deleteNoteMessage => 'यह नोट आपके इतिहास से हटा दिया जाएगा।';
+
+  @override
+  String editDoseTitle(String medicine) {
+    return '$medicine की खुराक बदलें';
+  }
+
+  @override
+  String get doseLabel => 'खुराक';
+
+  @override
+  String get takenAtLabel => 'लेने का समय';
+
+  @override
+  String get doseUpdated => 'खुराक बदल दी गई';
+
+  @override
+  String get doseDeleted => 'खुराक मिटा दी गई';
+
+  @override
+  String get deleteDose => 'खुराक मिटाएँ';
+
+  @override
+  String get deleteDoseTitle => 'यह खुराक मिटाएँ?';
+
+  @override
+  String get deleteDoseMessage =>
+      'यह खुराक रिकॉर्ड हटा दिया जाएगा। तब वह दिन छूटा हुआ दिख सकता है।';
+
+  @override
+  String get trend => 'रुझान';
+
+  @override
+  String get trendEmptyMessage =>
+      'रीडिंग जोड़ने के बाद आपका INR रुझान यहाँ दिखेगा।';
+
+  @override
+  String get period1m => '1म';
+
+  @override
+  String get period3m => '3म';
+
+  @override
+  String get period6m => '6म';
+
+  @override
+  String get period1y => '1व';
+
+  @override
+  String get periodAll => 'सभी';
+
+  @override
+  String get timeInRange => 'सीमा में समय';
+
+  @override
+  String get readingsCount => 'रीडिंग';
+
+  @override
+  String get target => 'लक्ष्य';
+
+  @override
+  String get ttrNeedsTwo =>
+      'सीमा में समय के लिए इस अवधि में कम से कम 2 रीडिंग चाहिए।';
+
+  @override
+  String get ttrExplained =>
+      'सीमा में समय एक अनुमान है (Rosendaal तरीका): यह मानता है कि टेस्ट के बीच आपका INR धीरे-धीरे बदला।';
+
+  @override
+  String get allReadings => 'सभी रीडिंग';
+
+  @override
+  String get noReadingsInPeriod => 'इस अवधि में कोई रीडिंग नहीं';
+
+  @override
+  String get chartTapHint => 'रीडिंग देखने के लिए चार्ट पर टैप करें';
+
+  @override
+  String chartSemantics(int count, int inRange, String latest) {
+    return 'INR चार्ट: $count रीडिंग, $inRange सीमा में। ताज़ा $latest.';
+  }
+
+  @override
+  String everyDayAt(String time) {
+    return 'रोज़ $time बजे';
+  }
+
+  @override
+  String get noDoseTime => 'खुराक का समय तय नहीं';
+
+  @override
+  String doseOptions(String doses) {
+    return 'खुराक विकल्प: $doses';
+  }
+
+  @override
+  String get medsFromProfile =>
+      'आपकी दवा और खुराक का समय आपकी प्रोफ़ाइल से आते हैं। इन्हें बदलने के लिए प्रोफ़ाइल बदलें।';
+
+  @override
+  String get previousMonth => 'पिछला महीना';
+
+  @override
+  String get nextMonth => 'अगला महीना';
+
+  @override
+  String monthSummary(int taken, int missed) {
+    return '$taken दिन ली · $missed छूटी';
+  }
+
+  @override
+  String get legendTaken => 'ली';
+
+  @override
+  String get legendMissed => 'छूटी';
+
+  @override
+  String get dayOverdue => 'देर हो गई';
+
+  @override
+  String get dayPending => 'अभी नहीं ली';
+
+  @override
+  String get dayNotTracked => 'दर्ज नहीं';
+
+  @override
+  String get filterAll => 'सभी';
+
+  @override
+  String get filterInr => 'INR';
+
+  @override
+  String get filterDoses => 'खुराक';
+
+  @override
+  String get filterNotes => 'नोट';
+
+  @override
+  String get historyEmptyTitle => 'यहाँ अभी कुछ नहीं';
+
+  @override
+  String get historyEmptyMessage =>
+      'आपकी INR रीडिंग, खुराक और नोट यहाँ दिखेंगे।';
+
+  @override
+  String get historyTapHint =>
+      'बदलने या मिटाने के लिए किसी एंट्री पर टैप करें।';
+
+  @override
+  String historyInr(String value, String band) {
+    return 'INR $value · $band';
+  }
+
+  @override
+  String historyDoseTaken(String medicine, String dose) {
+    return '$medicine $dose · ली';
+  }
+
+  @override
+  String historyDoseMissed(String medicine, String dose) {
+    return '$medicine $dose · छूटी';
+  }
+
+  @override
+  String get setupIntro =>
+      'कुछ जानकारी, ताकि ऐप आपकी INR स्थिति दिखा सके और खुराक याद दिला सके।';
+
+  @override
+  String get noAccountNeeded =>
+      'कोई अकाउंट नहीं चाहिए। आपका डेटा इसी फ़ोन पर रहता है।';
+
+  @override
+  String get aboutYou => 'आपके बारे में';
+
+  @override
+  String get fullName => 'पूरा नाम';
+
+  @override
+  String get mobileNumber => 'मोबाइल नंबर';
+
+  @override
+  String get mobileHint => '10 अंकों का नंबर';
+
+  @override
+  String get treatment => 'इलाज';
+
+  @override
+  String get medicine => 'दवा';
+
+  @override
+  String get medicineHint => 'जैसे Warfarin, Acenocoumarol';
+
+  @override
+  String get dailyDoseTime => 'रोज़ की खुराक का समय';
+
+  @override
+  String get chooseATime => 'समय चुनें';
+
+  @override
+  String get doctor => 'डॉक्टर';
+
+  @override
+  String get inrTargetRange => 'INR लक्ष्य सीमा';
+
+  @override
+  String get useDoctorRange => 'वही सीमा रखें जो आपके डॉक्टर ने बताई है।';
+
+  @override
+  String get saveAndContinue => 'सेव करें और आगे बढ़ें';
+
+  @override
+  String get fillAllFields => 'कृपया सभी जानकारी भरें।';
+
+  @override
+  String get invalidMobile => 'सही 10 अंकों का मोबाइल नंबर डालें।';
+
+  @override
+  String get profileSaved => 'प्रोफ़ाइल सेव हुई';
+
+  @override
+  String get notSet => 'तय नहीं';
+
+  @override
+  String get language => 'भाषा';
+
+  @override
+  String get languageSystem => 'फ़ोन की भाषा';
+
+  @override
+  String get yourData => 'आपका डेटा';
+
+  @override
+  String get dataOnlyOnPhone =>
+      'आपका डेटा सिर्फ़ इसी फ़ोन पर है। अगर ऐप हटा दिया जाए या फ़ोन खो जाए, तो इसे वापस नहीं पाया जा सकता।';
+
+  @override
+  String get deleteAllData => 'इस फ़ोन से सारा डेटा मिटाएँ';
+
+  @override
+  String get deleteAllTitle => 'सारा डेटा मिटाएँ?';
+
+  @override
+  String get deleteAllMessage =>
+      'इससे आपकी प्रोफ़ाइल, INR रीडिंग, दवा रिकॉर्ड और नोट इस फ़ोन से हमेशा के लिए मिट जाएँगे। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String get deleteEverything => 'सब कुछ मिटाएँ';
+
+  @override
+  String get welcomeTagline =>
+      'अपना INR और warfarin की खुराक एक ही जगह दर्ज करें।';
+
+  @override
+  String get featureInrTitle => 'जानें आपका INR कहाँ है';
+
+  @override
+  String get featureInrText => 'हर रीडिंग को अपनी लक्ष्य सीमा के साथ देखें।';
+
+  @override
+  String get featureDoseTitle => 'कोई खुराक न भूलें';
+
+  @override
+  String get featureDoseText =>
+      'रोज़ की खुराक एक टैप में दर्ज करें और पूरा महीना देखें।';
+
+  @override
+  String get featureNotesTitle => 'डॉक्टर के लिए नोट रखें';
+
+  @override
+  String get featureNotesText =>
+      'लक्षण, खून आना, खाने में बदलाव और बहुत कुछ दर्ज करें।';
+
+  @override
+  String get disclaimerLong =>
+      'यह ऐप सिर्फ़ रिकॉर्ड रखने के लिए है। यह डॉक्टर की सलाह की जगह नहीं लेता — खुराक बदलने से पहले हमेशा अपने डॉक्टर से पूछें।';
+
+  @override
+  String get getStarted => 'शुरू करें';
+}

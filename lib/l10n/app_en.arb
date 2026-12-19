@@ -1,0 +1,438 @@
+{
+  "@@locale": "en",
+  "appName": "INR Saathi",
+  "tabToday": "Today",
+  "tabInr": "INR",
+  "tabMeds": "Meds",
+  "tabHistory": "History",
+  "medicinesTitle": "Medicines",
+  "profile": "Profile",
+  "setUpProfile": "Set up your profile",
+  "editProfile": "Edit profile",
+  "openProfile": "Open profile",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "undo": "Undo",
+  "hide": "Hide",
+  "gotIt": "Got it",
+  "saveChanges": "Save changes",
+  "couldNotSave": "Could not save: {error}",
+  "@couldNotSave": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingWithName": "{greeting}, {name}",
+  "@greetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bandBelow": "Below range",
+  "bandWithin": "In range",
+  "bandAbove": "Above range",
+  "latestInr": "Latest INR",
+  "noReadingsTitle": "No INR readings yet",
+  "noReadingsMessage": "Add your latest INR test result to see where you stand.",
+  "addInr": "Add INR",
+  "addNote": "Add note",
+  "yourTargetRange": "Your target range: {min} – {max}",
+  "@yourTargetRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideRangeContactDoctor": "Outside your target range — contact your doctor.",
+  "inrTestDue": "Your last INR test was {days} days ago. It may be time for a new test.",
+  "@inrTestDue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trendUp": "Up {diff} from {previous} on {date}",
+  "@trendUp": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendDown": "Down {diff} from {previous} on {date}",
+  "@trendDown": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendSame": "Same as {previous} on {date}",
+  "@trendSame": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gaugeSemantics": "INR {value}. Target range {min} to {max}. {band}.",
+  "@gaugeSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "todaysDoses": "Today's doses",
+  "disclaimerShort": "For tracking only. Always ask your doctor before changing your dose.",
+  "gettingStarted": "Getting started",
+  "stepAddInr": "Add your last INR result",
+  "stepMarkDose": "Mark your first dose as taken",
+  "backupNudgeTitle": "Your records are only on this phone",
+  "backupNudgeBody": "If you lose this phone or uninstall the app, your INR history and dose records will be lost. Online backup is coming soon.",
+  "noMedicinesTitle": "No medicines yet",
+  "noMedicinesMessage": "Add your medicine in your profile.",
+  "doseDueAt": "Due at {time}",
+  "@doseDueAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "doseNotTakenYet": "Not taken yet today",
+  "doseOverdue": "Overdue · {duration}",
+  "@doseOverdue": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "doseMissed": "Missed · was due at {time}. You can still mark it if you took it.",
+  "@doseMissed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "takenButton": "Taken: {dose}",
+  "@takenButton": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "differentDose": "Different dose?",
+  "chooseTodaysDose": "Choose today's dose",
+  "chooseADose": "Choose a dose",
+  "markDoseTaken": "Mark {dose} as taken",
+  "@markDoseTaken": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "doseMarkedTaken": "{medicine} {dose} marked as taken",
+  "@doseMarkedTaken": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "takenDoseAt": "Taken · {dose} at {time}",
+  "@takenDoseAt": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "addInrTitle": "Add INR reading",
+  "editInrTitle": "Edit INR reading",
+  "inrValueLabel": "INR value",
+  "inrValueHint": "e.g. 2.5",
+  "inrValueError": "Enter a value between 0.5 and 10.",
+  "measuredLabel": "Tested on",
+  "saveReading": "Save reading",
+  "areYouSure": "Are you sure?",
+  "unusualInr": "{value} is an unusual INR value. Please check the number on your report.",
+  "@unusualInr": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAgain": "Check again",
+  "saveAnyway": "Save anyway",
+  "inrSaved": "INR {value} saved",
+  "@inrSaved": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "readingUpdated": "Reading updated",
+  "readingDeleted": "Reading deleted",
+  "deleteReading": "Delete reading",
+  "deleteReadingTitle": "Delete this reading?",
+  "deleteReadingMessage": "This INR reading will be removed from your history.",
+  "addNoteTitle": "Add note",
+  "editNoteTitle": "Edit note",
+  "noteTitleLabel": "Title",
+  "noteTitleHint": "e.g. Nosebleed, new medicine, diet change",
+  "noteTitleError": "Please add a title.",
+  "noteBodyLabel": "Details (optional)",
+  "saveNote": "Save note",
+  "noteSaved": "Note saved",
+  "noteUpdated": "Note updated",
+  "noteDeleted": "Note deleted",
+  "deleteNote": "Delete note",
+  "deleteNoteTitle": "Delete this note?",
+  "deleteNoteMessage": "This note will be removed from your history.",
+  "editDoseTitle": "Edit {medicine} dose",
+  "@editDoseTitle": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "doseLabel": "Dose",
+  "takenAtLabel": "Taken at",
+  "doseUpdated": "Dose updated",
+  "doseDeleted": "Dose deleted",
+  "deleteDose": "Delete dose",
+  "deleteDoseTitle": "Delete this dose?",
+  "deleteDoseMessage": "This dose record will be removed. The day may then show as missed.",
+  "trend": "Trend",
+  "trendEmptyMessage": "Your INR trend appears here once you add readings.",
+  "period1m": "1M",
+  "period3m": "3M",
+  "period6m": "6M",
+  "period1y": "1Y",
+  "periodAll": "All",
+  "timeInRange": "Time in range",
+  "readingsCount": "Readings",
+  "target": "Target",
+  "ttrNeedsTwo": "Time in range needs at least 2 readings in this period.",
+  "ttrExplained": "Time in range is an estimate (Rosendaal method): it assumes your INR changed steadily between tests.",
+  "allReadings": "All readings",
+  "noReadingsInPeriod": "No readings in this period",
+  "chartTapHint": "Tap the chart to see a reading",
+  "chartSemantics": "INR chart: {count} readings, {inRange} in range. Latest {latest}.",
+  "@chartSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "inRange": {
+        "type": "int"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "everyDayAt": "Every day at {time}",
+  "@everyDayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noDoseTime": "No dose time set",
+  "doseOptions": "Dose options: {doses}",
+  "@doseOptions": {
+    "placeholders": {
+      "doses": {
+        "type": "String"
+      }
+    }
+  },
+  "medsFromProfile": "Your medicine and dose time come from your profile. Edit your profile to change them.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "monthSummary": "{taken, plural, =1{1 day taken} other{{taken} days taken}} · {missed, plural, =1{1 missed} other{{missed} missed}}",
+  "@monthSummary": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
+  "legendTaken": "Taken",
+  "legendMissed": "Missed",
+  "dayOverdue": "Overdue",
+  "dayPending": "Not taken yet",
+  "dayNotTracked": "Not tracked",
+  "filterAll": "All",
+  "filterInr": "INR",
+  "filterDoses": "Doses",
+  "filterNotes": "Notes",
+  "historyEmptyTitle": "Nothing here yet",
+  "historyEmptyMessage": "Your INR readings, doses and notes will appear here.",
+  "historyTapHint": "Tap an entry to edit or delete it.",
+  "historyInr": "INR {value} · {band}",
+  "@historyInr": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDoseTaken": "{medicine} {dose} · Taken",
+  "@historyDoseTaken": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDoseMissed": "{medicine} {dose} · Missed",
+  "@historyDoseMissed": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "setupIntro": "A few details so the app can show your INR status and remind you about your doses.",
+  "noAccountNeeded": "No account needed. Your data stays on this phone.",
+  "aboutYou": "About you",
+  "fullName": "Full name",
+  "mobileNumber": "Mobile number",
+  "mobileHint": "10-digit number",
+  "treatment": "Treatment",
+  "medicine": "Medicine",
+  "medicineHint": "e.g. Warfarin, Acenocoumarol",
+  "dailyDoseTime": "Daily dose time",
+  "chooseATime": "Choose a time",
+  "doctor": "Doctor",
+  "inrTargetRange": "INR target range",
+  "useDoctorRange": "Use the range your doctor gave you.",
+  "saveAndContinue": "Save and continue",
+  "fillAllFields": "Please fill in all fields.",
+  "invalidMobile": "Enter a valid 10-digit mobile number.",
+  "profileSaved": "Profile saved",
+  "notSet": "Not set",
+  "language": "Language",
+  "languageSystem": "Phone's language",
+  "yourData": "Your data",
+  "dataOnlyOnPhone": "Your data is stored only on this phone. If you uninstall the app or lose the phone, it cannot be recovered.",
+  "deleteAllData": "Delete all data on this phone",
+  "deleteAllTitle": "Delete all data?",
+  "deleteAllMessage": "This permanently deletes your profile, INR readings, medication logs and notes from this device. This cannot be undone.",
+  "deleteEverything": "Delete everything",
+  "welcomeTagline": "Track your INR and warfarin doses in one place.",
+  "featureInrTitle": "Know where your INR stands",
+  "featureInrText": "See every reading against your own target range.",
+  "featureDoseTitle": "Never lose track of a dose",
+  "featureDoseText": "Mark each day's dose in one tap and see your month.",
+  "featureNotesTitle": "Keep notes for your doctor",
+  "featureNotesText": "Record symptoms, bleeding, diet changes and more.",
+  "disclaimerLong": "This app is for tracking only. It does not replace medical advice — always ask your doctor before changing your dose.",
+  "getStarted": "Get started"
+}
