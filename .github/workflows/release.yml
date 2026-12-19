@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -67,15 +67,20 @@ jobs:
           channel: stable
           cache: true
 
+      # Offset: repository variable, else a secret of the same name, else 100.
+      # It must stay above every version code ever uploaded by hand.
       - name: Version code
         env:
-          OFFSET: ${{ vars.VERSION_CODE_OFFSET }}
+          OFFSET: ${{ vars.VERSION_CODE_OFFSET || secrets.VERSION_CODE_OFFSET || '100' }}
         run: |
-          if [ -z "$OFFSET" ]; then
-            echo "::error::Set the VERSION_CODE_OFFSET repository variable (above the highest versionCode in Play Console)."
-            exit 1
-          fi
-          echo "VERSION_CODE=$((OFFSET + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          case "$OFFSET" in
+            ''|*[!0-9]*)
+              echo "::error::VERSION_CODE_OFFSET must be a whole number, got '$OFFSET'."
+              exit 1 ;;
+          esac
+          code=$((OFFSET + GITHUB_RUN_NUMBER))
+          echo "Version code: $code (offset $OFFSET + run $GITHUB_RUN_NUMBER)"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
 
       - name: Signing key
         env:
@@ -84,7 +89,17 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload.jks
+          # Tolerate certutil-style BEGIN/END lines, Windows line endings and
+          # wrapped lines: keep only base64 characters before decoding.
+          printf '%s' "$KEYSTORE_BASE64" \
+            | grep -v -- '-----' \
+            | tr -cd 'A-Za-z0-9+/=' \
+            | base64 --decode > android/app/upload.jks
+          if ! keytool -list -keystore android/app/upload.jks \
+                 -storepass "$STORE_PASSWORD" > /dev/null 2>&1; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 doesn't decode to a keystore that opens with ANDROID_KEYSTORE_PASSWORD."
+            exit 1
+          fi
           {
             echo "storePassword=$STORE_PASSWORD"
             echo "keyPassword=$KEY_PASSWORD"
