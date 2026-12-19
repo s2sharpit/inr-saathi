@@ -629,4 +629,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get getStarted => 'Get started';
+
+  @override
+  String get medsOverline => 'Your medicine and doses';
+
+  @override
+  String get todaysDose => 'Today\'s dose';
+
+  @override
+  String get doseOptionsTitle => 'Dose options';
+
+  @override
+  String adherenceSemantics(String percent) {
+    return '$percent of this month\'s doses taken';
+  }
+
+  @override
+  String monthSoFar(String month) {
+    return '$month so far';
+  }
+
+  @override
+  String get currentStreak => 'Current streak';
+
+  @override
+  String dayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLabel => 'Change';
+
+  @override
+  String sinceDate(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String get timeInRange3m => 'In range · 3M';
+
+  @override
+  String daysSinceTest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days since test',
+      one: 'day since test',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String dosesTakenOf(int taken, int total) {
+    return '$taken of $total taken';
+  }
+
+  @override
+  String get targetRangeLegend => 'Target range';
+
+  @override
+  String get inrOverline => 'Your trend';
+
+  @override
+  String get inrTitle => 'INR readings';
+
+  @override
+  String latestOn(String date) {
+    return 'Latest · $date';
+  }
+
+  @override
+  String get tapToEdit => 'Tap to edit';
+
+  @override
+  String get hasNote => 'Has a note';
+
+  @override
+  String get historyOverline => 'Readings, doses and notes';
+
+  @override
+  String get timeLabel => 'Time';
+
+  @override
+  String targetShort(String min, String max) {
+    return 'Target $min–$max';
+  }
+
+  @override
+  String get inrNoteLabel => 'Note (optional)';
+
+  @override
+  String get inrNoteHint => 'e.g. Missed a dose, new medicine';
+
+  @override
+  String get aboutAndLicences => 'About & licences';
+
+  @override
+  String get languageSystemShort => 'Phone';
+
+  @override
+  String get otherDose => 'Other dose';
+
+  @override
+  String get enterDoseTitle => 'Enter dose';
+
+  @override
+  String get doseMgLabel => 'Dose (mg)';
+
+  @override
+  String get doseInvalid => 'Enter a dose from 0.25 to 20 mg, in steps of 0.25';
+
+  @override
+  String get addToDoseOptions => 'Add to my dose options';
+
+  @override
+  String get useDose => 'Use this dose';
+
+  @override
+  String get editDoseOptionsTitle => 'Your dose options';
+
+  @override
+  String get doseOptionsHelp =>
+      'Add every dose your doctor has prescribed. They show as quick choices when you mark a dose.';
+
+  @override
+  String get addDose => 'Add';
+
+  @override
+  String removeDose(String dose) {
+    return 'Remove $dose';
+  }
+
+  @override
+  String get keepOneDose => 'Keep at least one dose.';
+
+  @override
+  String get doseOptionsSaved => 'Dose options saved';
 }

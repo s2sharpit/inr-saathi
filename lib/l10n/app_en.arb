@@ -434,5 +434,112 @@
   "featureNotesTitle": "Keep notes for your doctor",
   "featureNotesText": "Record symptoms, bleeding, diet changes and more.",
   "disclaimerLong": "This app is for tracking only. It does not replace medical advice — always ask your doctor before changing your dose.",
-  "getStarted": "Get started"
+  "getStarted": "Get started",
+  "medsOverline": "Your medicine and doses",
+  "todaysDose": "Today's dose",
+  "doseOptionsTitle": "Dose options",
+  "adherenceSemantics": "{percent} of this month's doses taken",
+  "@adherenceSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "monthSoFar": "{month} so far",
+  "@monthSoFar": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "currentStreak": "Current streak",
+  "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changeLabel": "Change",
+  "sinceDate": "since {date}",
+  "@sinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeInRange3m": "In range · 3M",
+  "daysSinceTest": "{count, plural, =1{day since test} other{days since test}}",
+  "@daysSinceTest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thisWeek": "This week",
+  "dosesTakenOf": "{taken} of {total} taken",
+  "@dosesTakenOf": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "targetRangeLegend": "Target range",
+  "inrOverline": "Your trend",
+  "inrTitle": "INR readings",
+  "latestOn": "Latest · {date}",
+  "@latestOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToEdit": "Tap to edit",
+  "hasNote": "Has a note",
+  "historyOverline": "Readings, doses and notes",
+  "timeLabel": "Time",
+  "targetShort": "Target {min}–{max}",
+  "@targetShort": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "inrNoteLabel": "Note (optional)",
+  "inrNoteHint": "e.g. Missed a dose, new medicine",
+  "aboutAndLicences": "About & licences",
+  "languageSystemShort": "Phone",
+  "otherDose": "Other dose",
+  "enterDoseTitle": "Enter dose",
+  "doseMgLabel": "Dose (mg)",
+  "doseInvalid": "Enter a dose from 0.25 to 20 mg, in steps of 0.25",
+  "addToDoseOptions": "Add to my dose options",
+  "useDose": "Use this dose",
+  "editDoseOptionsTitle": "Your dose options",
+  "doseOptionsHelp": "Add every dose your doctor has prescribed. They show as quick choices when you mark a dose.",
+  "addDose": "Add",
+  "removeDose": "Remove {dose}",
+  "@removeDose": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "keepOneDose": "Keep at least one dose.",
+  "doseOptionsSaved": "Dose options saved"
 }

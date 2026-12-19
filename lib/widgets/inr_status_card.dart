@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../data/repositories.dart';
@@ -8,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../theme/inr_band.dart';
 import '../utils/format.dart';
 import 'app_card.dart';
+import 'inr_ring.dart';
 
 /// Days after the last reading when an INR test is shown as due (PRD FR-3).
 const inrTestIntervalDays = 28;
@@ -21,6 +20,7 @@ class InrStatusCard extends StatelessWidget {
     required this.min,
     required this.max,
     required this.onAddReading,
+    this.ttr,
   });
 
   final InrLog? latest;
@@ -30,6 +30,9 @@ class InrStatusCard extends StatelessWidget {
   final double min;
   final double max;
   final VoidCallback onAddReading;
+
+  /// Time in range over the last 3 months (0–1), if it can be computed.
+  final double? ttr;
 
   @override
   Widget build(BuildContext context) {
@@ -59,58 +62,80 @@ class InrStatusCard extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final prev = previous;
+    final diff = prev == null
+        ? null
+        : ((reading.value - prev.value) * 10).round() / 10;
 
     return AppCard(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
+          Row(
             children: [
-              Text(l.latestInr, style: theme.textTheme.titleMedium),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.latestInr, style: theme.textTheme.titleMedium),
+                    Text(
+                      '${fmtRelativeDay(l, reading.measuredAt)} · '
+                      '${fmtDateTime(reading.measuredAt)}',
+                      style: muted?.copyWith(fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
               StatusPill(band),
             ],
           ),
           const SizedBox(height: 8),
-          // Wrap, not Row, so very large text sizes don't overflow.
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 16,
-            runSpacing: 4,
+          Center(
+            child: InrRing(value: reading.value, min: min, max: max),
+          ),
+          Text(
+            l.yourTargetRange(fmtInr(min), fmtInr(max)),
+            textAlign: TextAlign.center,
+            style: muted,
+          ),
+          const SizedBox(height: 16),
+          Row(
             children: [
-              Text(
-                fmtInr(reading.value),
-                style: theme.textTheme.displayMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: StatTile(
+                  value: diff == null
+                      ? '–'
+                      : diff > 0
+                      ? '+${fmtInr(diff)}'
+                      : diff < 0
+                      ? '−${fmtInr(-diff)}'
+                      : '±0',
+                  label: prev == null
+                      ? l.changeLabel
+                      : l.sinceDate(fmtShortDate(prev.measuredAt)),
                 ),
               ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    fmtRelativeDay(l, reading.measuredAt),
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  Text(fmtDateTime(reading.measuredAt), style: muted),
-                ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: StatTile(
+                  value: ttr == null ? '–' : '${(ttr! * 100).round()}%',
+                  label: l.timeInRange3m,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StatTile(
+                  value: '$age',
+                  label: l.daysSinceTest(age),
+                  valueColor: age > inrTestIntervalDays ? status.below : null,
+                ),
               ),
             ],
           ),
-          if (previous != null) ...[
-            const SizedBox(height: 4),
-            _TrendLine(latest: reading, previous: previous!),
-          ],
-          const SizedBox(height: 16),
-          RangeGauge(value: reading.value, min: min, max: max),
-          const SizedBox(height: 8),
-          Text(l.yourTargetRange(fmtInr(min), fmtInr(max)), style: muted),
           if (band != InrBand.within) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             InlineNotice(
               icon: Icons.info_outline,
               color: color,
@@ -127,46 +152,6 @@ class InrStatusCard extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// "↗ Up 0.4 from 2.1 on 18 Nov". Neutral color: the direction alone is not
-/// good or bad, that depends on the target range.
-class _TrendLine extends StatelessWidget {
-  const _TrendLine({required this.latest, required this.previous});
-
-  final InrLog latest;
-  final InrLog previous;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l;
-    final diff = ((latest.value - previous.value) * 10).round() / 10;
-    final prev = fmtInr(previous.value);
-    final date = fmtShortDate(previous.measuredAt);
-    final (IconData icon, String text) = diff > 0
-        ? (Icons.trending_up_rounded, l.trendUp(fmtInr(diff), prev, date))
-        : diff < 0
-        ? (Icons.trending_down_rounded, l.trendDown(fmtInr(-diff), prev, date))
-        : (Icons.trending_flat_rounded, l.trendSame(prev, date));
-    final color = theme.colorScheme.onSurfaceVariant;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, size: 22, color: color),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(color: color),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -188,8 +173,7 @@ class RangeGauge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final status = StatusColors.of(context);
-    final lo = math.min(1.0, math.min(min - 0.5, value - 0.3));
-    final hi = math.max(5.0, math.max(max + 0.5, value + 0.3));
+    final (lo, hi) = inrScale(value, min, max);
     double frac(double v) => ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
     final band = InrBand.of(value, min, max);
 
@@ -217,7 +201,7 @@ class RangeGauge extends StatelessWidget {
                     height: 10,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(5),
                       ),
                     ),
@@ -243,10 +227,7 @@ class RangeGauge extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: band.colorIn(status),
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: theme.cardTheme.color ?? Colors.white,
-                          width: 3,
-                        ),
+                        border: Border.all(color: Colors.white, width: 3),
                         boxShadow: const [
                           BoxShadow(color: Color(0x33000000), blurRadius: 4),
                         ],

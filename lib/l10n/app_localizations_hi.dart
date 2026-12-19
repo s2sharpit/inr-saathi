@@ -610,4 +610,150 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get getStarted => 'शुरू करें';
+
+  @override
+  String get medsOverline => 'आपकी दवा और खुराक';
+
+  @override
+  String get todaysDose => 'आज की खुराक';
+
+  @override
+  String get doseOptionsTitle => 'खुराक के विकल्प';
+
+  @override
+  String adherenceSemantics(String percent) {
+    return 'इस महीने $percent खुराक ली गई';
+  }
+
+  @override
+  String monthSoFar(String month) {
+    return '$month अब तक';
+  }
+
+  @override
+  String get currentStreak => 'लगातार दिन';
+
+  @override
+  String dayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन',
+      one: '1 दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLabel => 'बदलाव';
+
+  @override
+  String sinceDate(String date) {
+    return '$date से';
+  }
+
+  @override
+  String get timeInRange3m => 'रेंज में · 3M';
+
+  @override
+  String daysSinceTest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'दिन जाँच को',
+      one: 'दिन जाँच को',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'यह हफ़्ता';
+
+  @override
+  String dosesTakenOf(int taken, int total) {
+    return '$total में से $taken ली गईं';
+  }
+
+  @override
+  String get targetRangeLegend => 'लक्ष्य रेंज';
+
+  @override
+  String get inrOverline => 'आपका ट्रेंड';
+
+  @override
+  String get inrTitle => 'INR रीडिंग';
+
+  @override
+  String latestOn(String date) {
+    return 'ताज़ा · $date';
+  }
+
+  @override
+  String get tapToEdit => 'बदलने के लिए टैप करें';
+
+  @override
+  String get hasNote => 'नोट है';
+
+  @override
+  String get historyOverline => 'रीडिंग, खुराक और नोट';
+
+  @override
+  String get timeLabel => 'समय';
+
+  @override
+  String targetShort(String min, String max) {
+    return 'लक्ष्य $min–$max';
+  }
+
+  @override
+  String get inrNoteLabel => 'नोट (वैकल्पिक)';
+
+  @override
+  String get inrNoteHint => 'जैसे खुराक छूटी, नई दवा';
+
+  @override
+  String get aboutAndLicences => 'ऐप के बारे में और लाइसेंस';
+
+  @override
+  String get languageSystemShort => 'फ़ोन';
+
+  @override
+  String get otherDose => 'अन्य खुराक';
+
+  @override
+  String get enterDoseTitle => 'खुराक लिखें';
+
+  @override
+  String get doseMgLabel => 'खुराक (mg)';
+
+  @override
+  String get doseInvalid =>
+      '0.25 से 20 mg के बीच खुराक लिखें, 0.25 के अंतर में';
+
+  @override
+  String get addToDoseOptions => 'मेरे खुराक विकल्पों में जोड़ें';
+
+  @override
+  String get useDose => 'यह खुराक चुनें';
+
+  @override
+  String get editDoseOptionsTitle => 'आपके खुराक विकल्प';
+
+  @override
+  String get doseOptionsHelp =>
+      'डॉक्टर द्वारा बताई गई हर खुराक जोड़ें। खुराक दर्ज करते समय ये जल्दी चुनने के लिए दिखेंगी।';
+
+  @override
+  String get addDose => 'जोड़ें';
+
+  @override
+  String removeDose(String dose) {
+    return '$dose हटाएँ';
+  }
+
+  @override
+  String get keepOneDose => 'कम से कम एक खुराक रखें।';
+
+  @override
+  String get doseOptionsSaved => 'खुराक विकल्प सेव हो गए';
 }

@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import 'app_card.dart';
 import 'entry_sheets.dart';
+import 'glass.dart';
 
 /// The profile's dose time applies to the profile's medicine.
 /// Returns today's scheduled date-time for [med], or null.
@@ -203,10 +204,11 @@ class _DoseCardState extends State<_DoseCard> {
     required Color fg,
   }) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      width: 50,
+      height: 50,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Icon(icon, color: fg),
     );
@@ -298,14 +300,15 @@ class _DoseCardState extends State<_DoseCard> {
         children: [
           Row(
             children: [
-              _icon(
-                context,
-                icon: icon,
-                bg: (accent ?? theme.colorScheme.primary).withValues(
-                  alpha: 0.12,
+              if (accent == null)
+                IconTile(icon: icon)
+              else
+                _icon(
+                  context,
+                  icon: icon,
+                  bg: accent.withValues(alpha: 0.12),
+                  fg: accent,
                 ),
-                fg: accent ?? theme.colorScheme.primary,
-              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -331,12 +334,9 @@ class _DoseCardState extends State<_DoseCard> {
           if (!_loadedUsual)
             const SizedBox(height: 56)
           else if (oneTap) ...[
-            FilledButton.icon(
+            GradientButton(
               onPressed: _saving ? null : () => _markTaken(usual),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(60),
-              ),
-              icon: const Icon(Icons.check_rounded, size: 26),
+              icon: const Icon(Icons.check_rounded, size: 24),
               label: Text(l.takenButton(fmtDose(usual))),
             ),
             const SizedBox(height: 4),
@@ -351,17 +351,30 @@ class _DoseCardState extends State<_DoseCard> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final mg in _options)
+                for (final mg in {..._options, ?_chosen}.toList()..sort())
                   ChoiceChip(
                     label: Text(fmtDose(mg)),
                     selected: _chosen == mg,
                     onSelected: (sel) =>
                         setState(() => _chosen = sel ? mg : null),
                   ),
+                OtherDoseChip(
+                  onPressed: _saving
+                      ? null
+                      : () async {
+                          final mg = await pickOtherDose(
+                            context,
+                            widget.medication,
+                          );
+                          if (mg != null && mounted) {
+                            setState(() => _chosen = mg);
+                          }
+                        },
+                ),
               ],
             ),
             const SizedBox(height: 16),
-            FilledButton.icon(
+            GradientButton(
               onPressed: _chosen == null || _saving
                   ? null
                   : () => _markTaken(_chosen!),

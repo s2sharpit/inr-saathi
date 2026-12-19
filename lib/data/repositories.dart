@@ -125,10 +125,12 @@ class InrRepository {
     String id, {
     required double value,
     required DateTime measuredAt,
+    required String? notes,
   }) => (_db.update(_db.inrLogs)..where((l) => l.id.equals(id))).write(
     InrLogsCompanion(
       value: Value(value),
       measuredAt: Value(measuredAt),
+      notes: Value(notes),
       updatedAt: Value(DateTime.now()),
     ),
   );
@@ -199,6 +201,29 @@ class MedicationRepository {
       .map((s) => double.tryParse(s.trim()))
       .whereType<double>()
       .toList();
+
+  /// Replaces a medication's dose options (sorted, duplicates dropped).
+  Future<void> setDosages(String medicationId, Iterable<double> doses) {
+    final sorted = doses.toSet().toList()..sort();
+    return (_db.update(
+      _db.medications,
+    )..where((m) => m.id.equals(medicationId))).write(
+      MedicationsCompanion(
+        dosages: Value(sorted.map(_fmtMg).join(',')),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  /// Adds one dose to a medication's options; no-op if already there.
+  Future<void> addDosage(Medication m, double mg) async {
+    final doses = dosagesOf(m);
+    if (doses.contains(mg)) return;
+    await setDosages(m.id, [...doses, mg]);
+  }
+
+  static String _fmtMg(double mg) =>
+      mg == mg.roundToDouble() ? mg.toStringAsFixed(0) : mg.toString();
 
   /// Records a dose and returns the log's id (used for "Undo").
   Future<String> logIntake({

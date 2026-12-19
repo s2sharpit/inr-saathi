@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/data/repositories.dart';
 
 import '../l10n/l10n.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import 'app_card.dart';
+import 'glass.dart';
 
 class ProfileDisplayView extends StatelessWidget {
   final String name;
@@ -72,19 +74,34 @@ class ProfileDisplayView extends StatelessWidget {
     final l = context.l;
     final error = theme.colorScheme.error;
 
+    final status = StatusColors.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppCard(
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 32,
-                backgroundColor: theme.colorScheme.primaryContainer,
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppColors.accentGradient,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.seed.withValues(alpha: 0.3),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
                 child: Text(
                   _initials.isEmpty ? '?' : _initials,
                   style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.onPrimaryContainer,
+                    color: Colors.white,
+                    fontSize: 24,
                   ),
                 ),
               ),
@@ -97,7 +114,7 @@ class ProfileDisplayView extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       mobile,
-                      style: theme.textTheme.bodyLarge?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -107,9 +124,21 @@ class ProfileDisplayView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        SectionTitle(l.treatment),
-        Card(
+        const SizedBox(height: 16),
+        SectionTitle(
+          l.treatment,
+          trailing: FilledButton.tonalIcon(
+            onPressed: onEdit,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+            ),
+            icon: const Icon(Icons.edit_outlined, size: 18),
+            label: Text(l.edit),
+          ),
+        ),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(
             children: [
               _InfoTile(
@@ -117,19 +146,19 @@ class ProfileDisplayView extends StatelessWidget {
                 label: l.inrTargetRange,
                 value: '${fmtInr(inrRange.start)} – ${fmtInr(inrRange.end)}',
               ),
-              const Divider(indent: 72),
+              const Divider(indent: 70, endIndent: 16),
               _InfoTile(
                 icon: Icons.medication_outlined,
                 label: l.medicine,
                 value: medication,
               ),
-              const Divider(indent: 72),
+              const Divider(indent: 70, endIndent: 16),
               _InfoTile(
                 icon: Icons.schedule_outlined,
                 label: l.dailyDoseTime,
                 value: fmtClock(medTime),
               ),
-              const Divider(indent: 72),
+              const Divider(indent: 70, endIndent: 16),
               _InfoTile(
                 icon: Icons.medical_services_outlined,
                 label: l.doctor,
@@ -138,15 +167,9 @@ class ProfileDisplayView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        FilledButton.icon(
-          icon: const Icon(Icons.edit_outlined),
-          label: Text(l.editProfile),
-          onPressed: onEdit,
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         SectionTitle(l.language),
-        const _LanguageCard(),
+        const _LanguagePicker(),
         const SizedBox(height: 20),
         SectionTitle(l.yourData),
         AppCard(
@@ -155,17 +178,49 @@ class ProfileDisplayView extends StatelessWidget {
             children: [
               InlineNotice(
                 icon: Icons.phone_android_outlined,
+                color: status.within,
                 text: l.dataOnlyOnPhone,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               OutlinedButton.icon(
                 icon: const Icon(Icons.delete_forever_outlined),
                 label: Text(l.deleteAllData),
                 onPressed: () => _handleReset(context),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: error,
-                  side: BorderSide(color: error.withValues(alpha: 0.5)),
+                  side: BorderSide(color: error.withValues(alpha: 0.4)),
                 ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          onTap: () => showLicensePage(
+            context: context,
+            applicationName: l.appName,
+            applicationLegalese: l.disclaimerLong,
+          ),
+          child: Row(
+            children: [
+              IconTile(
+                icon: Icons.info_outline_rounded,
+                color: theme.colorScheme.primary,
+                size: 40,
+                iconSize: 21,
+                radius: 13,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  l.aboutAndLicences,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -189,21 +244,35 @@ class _InfoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-      leading: Icon(icon, color: theme.colorScheme.primary),
-      title: Text(
-        label,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-      subtitle: Text(
-        value.isEmpty ? context.l.notSet : value,
-        style: theme.textTheme.bodyLarge?.copyWith(
-          color: theme.colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+      child: Row(
+        children: [
+          IconTile(
+            icon: icon,
+            color: theme.colorScheme.primary,
+            size: 40,
+            iconSize: 21,
+            radius: 13,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value.isEmpty ? context.l.notSet : value,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -211,8 +280,8 @@ class _InfoTile extends StatelessWidget {
 
 /// Follow the phone's language, or choose English / Hindi. Stored on this
 /// device only.
-class _LanguageCard extends StatelessWidget {
-  const _LanguageCard();
+class _LanguagePicker extends StatelessWidget {
+  const _LanguagePicker();
 
   @override
   Widget build(BuildContext context) {
@@ -222,30 +291,28 @@ class _LanguageCard extends StatelessWidget {
       stream: settings.watch(SettingsRepository.locale),
       builder: (context, snap) {
         final current = snap.data ?? '';
-        return Card(
-          child: RadioGroup<String>(
-            groupValue: current,
-            onChanged: (v) {
-              if (v == null) return;
-              v.isEmpty
-                  ? settings.remove(SettingsRepository.locale)
-                  : settings.set(SettingsRepository.locale, v);
-            },
-            child: Column(
-              children: [
-                RadioListTile<String>(value: '', title: Text(l.languageSystem)),
-                const RadioListTile<String>(
-                  value: 'en',
-                  title: Text('English'),
-                ),
-                const RadioListTile<String>(
-                  value: 'hi',
-                  title: Text('हिन्दी (Hindi)'),
-                ),
-              ],
-            ),
-          ),
+        final picker = SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: '', label: Text(l.languageSystemShort)),
+            const ButtonSegment(value: 'en', label: Text('English')),
+            const ButtonSegment(value: 'hi', label: Text('हिन्दी')),
+          ],
+          selected: {current},
+          onSelectionChanged: (sel) {
+            final v = sel.first;
+            v.isEmpty
+                ? settings.remove(SettingsRepository.locale)
+                : settings.set(SettingsRepository.locale, v);
+          },
         );
+        if (MediaQuery.textScalerOf(context).scale(16) > 24) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: picker,
+          );
+        }
+        return SizedBox(width: double.infinity, child: picker);
       },
     );
   }

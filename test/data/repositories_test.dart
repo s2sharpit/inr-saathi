@@ -63,6 +63,24 @@ void main() {
     expect(MedicationRepository.dosagesOf(list.single), [3, 3.5, 4, 5]);
   });
 
+  test('dose options can be added, replaced and stay sorted', () async {
+    await saveProfile();
+    var m = (await meds.list()).single;
+    await meds.addDosage(m, 7.5);
+    m = (await meds.list()).single;
+    await meds.addDosage(m, 1.25);
+    m = (await meds.list()).single;
+    expect(MedicationRepository.dosagesOf(m), [1.25, 3, 3.5, 4, 5, 7.5]);
+
+    await meds.addDosage(m, 4);
+    m = (await meds.list()).single;
+    expect(MedicationRepository.dosagesOf(m), hasLength(6));
+
+    await meds.setDosages(m.id, [5, 2.5, 5]);
+    m = (await meds.list()).single;
+    expect(m.dosages, '2.5,5');
+  });
+
   test('INR logs come back newest first', () async {
     await inr.add(2.1, measuredAt: DateTime(2026, 1, 1));
     await inr.add(3.4, measuredAt: DateTime(2026, 2, 1));
@@ -104,10 +122,16 @@ void main() {
 
   test('INR readings can be edited and deleted', () async {
     final id = await inr.add(2.1, measuredAt: DateTime(2026, 1, 1));
-    await inr.update(id, value: 2.8, measuredAt: DateTime(2026, 1, 2));
+    await inr.update(
+      id,
+      value: 2.8,
+      measuredAt: DateTime(2026, 1, 2),
+      notes: 'New brand',
+    );
     final edited = (await inr.list()).single;
     expect(edited.value, 2.8);
     expect(edited.measuredAt, DateTime(2026, 1, 2));
+    expect(edited.notes, 'New brand');
     await inr.delete(id);
     expect(await inr.list(), isEmpty);
   });

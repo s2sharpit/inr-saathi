@@ -113,11 +113,11 @@ class _InrChartState extends State<InrChart> {
                         max: widget.max,
                         selected: _selected,
                         line: theme.colorScheme.primary,
-                        grid: theme.colorScheme.outlineVariant.withValues(
-                          alpha: 0.6,
+                        grid: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.06,
                         ),
                         label: theme.colorScheme.onSurfaceVariant,
-                        halo: theme.cardTheme.color ?? Colors.white,
+                        halo: Colors.white,
                         status: status,
                         textScaler: scaler,
                       ),
@@ -128,7 +128,22 @@ class _InrChartState extends State<InrChart> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 14,
+          runSpacing: 4,
+          children: [
+            _LegendItem(
+              color: status.within.withValues(alpha: 0.25),
+              label: l.targetRangeLegend,
+              square: true,
+            ),
+            _LegendItem(color: status.within, label: l.bandWithin),
+            _LegendItem(color: status.above, label: l.bandAbove),
+            _LegendItem(color: status.below, label: l.bandBelow),
+          ],
+        ),
+        const SizedBox(height: 10),
         // Details of the tapped reading (readable by screen readers too).
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
@@ -158,6 +173,42 @@ class _InrChartState extends State<InrChart> {
                     );
                   },
                 ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({
+    required this.color,
+    required this.label,
+    this.square = false,
+  });
+  final Color color;
+  final String label;
+  final bool square;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: square ? 14 : 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(square ? 2 : 4),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -202,13 +253,17 @@ class _ChartLayout {
       plot.left + (t.millisecondsSinceEpoch - tLo) / (tHi - tLo) * plot.width;
   double y(double v) => plot.bottom - (v - yLo) / (yHi - yLo) * plot.height;
 
-  /// Axis labels are 14 sp (the one exception to the 16 sp minimum, so the
-  /// axis fits), scaled with the system font up to 1.4x.
+  /// Axis labels are 12 sp, scaled with the system font up to 1.4x.
   static TextPainter text(String s, Color color, TextScaler scaler) =>
       TextPainter(
         text: TextSpan(
           text: s,
-          style: TextStyle(fontSize: 14, color: color),
+          style: TextStyle(
+            fontSize: 12,
+            color: color,
+            fontFamily: appFontFamily,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         textDirection: TextDirection.ltr,
         textScaler: scaler.clamp(maxScaleFactor: 1.4),
@@ -248,17 +303,20 @@ class _InrChartPainter extends CustomPainter {
     // Target band.
     canvas.drawRect(
       Rect.fromLTRB(plot.left, lay.y(max), plot.right, lay.y(min)),
-      Paint()..color = status.within.withValues(alpha: 0.12),
+      Paint()..color = status.within.withValues(alpha: 0.10),
     );
     final bandEdge = Paint()
-      ..color = status.within.withValues(alpha: 0.5)
-      ..strokeWidth = 1;
+      ..color = status.within.withValues(alpha: 0.6)
+      ..strokeWidth = 1.2;
     for (final v in [min, max]) {
-      canvas.drawLine(
-        Offset(plot.left, lay.y(v)),
-        Offset(plot.right, lay.y(v)),
-        bandEdge,
-      );
+      final y = lay.y(v);
+      for (var x = plot.left; x < plot.right; x += 9) {
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(math.min(x + 5, plot.right), y),
+          bandEdge,
+        );
+      }
     }
 
     // Horizontal grid lines and labels at whole numbers.
@@ -309,22 +367,38 @@ class _InrChartPainter extends CustomPainter {
       );
     }
 
-    // Line.
+    // Line with a soft gradient area underneath.
     if (readings.length > 1) {
-      final path = Path();
-      for (var i = 0; i < readings.length; i++) {
-        final p = Offset(
-          lay.x(readings[i].measuredAt),
-          lay.y(readings[i].value),
-        );
-        i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+      final pts = [
+        for (final r in readings) Offset(lay.x(r.measuredAt), lay.y(r.value)),
+      ];
+      final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (var i = 1; i < pts.length; i++) {
+        // Gentle curve: horizontal control points halfway between points.
+        final a = pts[i - 1], b = pts[i];
+        final mx = (a.dx + b.dx) / 2;
+        path.cubicTo(mx, a.dy, mx, b.dy, b.dx, b.dy);
       }
+      final area = Path.from(path)
+        ..lineTo(pts.last.dx, plot.bottom)
+        ..lineTo(pts.first.dx, plot.bottom)
+        ..close();
+      canvas.drawPath(
+        area,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [line.withValues(alpha: 0.22), line.withValues(alpha: 0)],
+          ).createShader(plot),
+      );
       canvas.drawPath(
         path,
         Paint()
           ..color = line
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
     }

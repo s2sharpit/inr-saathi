@@ -1,17 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../../data/repositories.dart';
 import '../../l10n/l10n.dart';
+import '../../logic/ttr.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/combine.dart';
 import '../../utils/format.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/entry_sheets.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/inr_status_card.dart';
 import '../../widgets/today_doses.dart';
+import '../../widgets/week_dose_strip.dart';
 
 /// Show the "your data is only on this phone" card after this much use...
 const _backupNudgeAfter = Duration(days: 14);
@@ -99,11 +101,23 @@ class _TodayTabState extends State<TodayTab> {
           return const Center(child: CircularProgressIndicator());
         }
         final profile = data.profile;
-        final firstName = (profile?.name ?? '').trim().split(' ').first;
         final readings = data.readings;
 
         final takenIds = data.takenToday.map((t) => t.medicationId).toSet();
         final allTaken = data.medications.every((m) => takenIds.contains(m.id));
+
+        final min = profile?.inrMin ?? 2.0;
+        final max = profile?.inrMax ?? 3.0;
+        final since = DateTime(_now.year, _now.month - 3, _now.day);
+        final ttr = rosendaalTtr(
+          [
+            for (final r in readings)
+              if (!r.measuredAt.isBefore(since))
+                (at: r.measuredAt, value: r.value),
+          ],
+          min,
+          max,
+        );
 
         final doses = [
           SectionTitle(l.todaysDoses),
@@ -119,8 +133,9 @@ class _TodayTabState extends State<TodayTab> {
           InrStatusCard(
             latest: readings.isEmpty ? null : readings.first,
             previous: readings.length < 2 ? null : readings[1],
-            min: profile?.inrMin ?? 2.0,
-            max: profile?.inrMax ?? 3.0,
+            min: min,
+            max: max,
+            ttr: ttr,
             onAddReading: () => showInrSheet(context),
           ),
           const SizedBox(height: 12),
@@ -138,37 +153,36 @@ class _TodayTabState extends State<TodayTab> {
             (data.backupSnoozedUntil == null ||
                 _now.isAfter(data.backupSnoozedUntil!));
 
+        final firstMed = data.medications.isEmpty
+            ? null
+            : data.medications.first;
+
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          padding: const EdgeInsets.fromLTRB(
+            16,
+            4,
+            16,
+            AppTheme.pageBottomPadding,
+          ),
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    firstName.isEmpty
-                        ? greeting(l, _now)
-                        : l.greetingWithName(greeting(l, _now), firstName),
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    DateFormat('EEEE, d MMMM').format(_now),
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
             if (showOnboarding) ...[
               _OnboardingCard(hasReading: hasReading, hasDose: hasDose),
               const SizedBox(height: 8),
             ],
             // The daily task comes first until it's done (PRD FR-5).
             if (allTaken) ...[...inr, ...doses] else ...[...doses, ...inr],
-            const SizedBox(height: 4),
+            if (firstMed != null) ...[
+              WeekDoseStrip(
+                medication: firstMed,
+                logs: [
+                  for (final e in data.allLogs)
+                    if (e.log.medicationId == firstMed.id) e.log,
+                ],
+                profile: profile,
+                now: _now,
+              ),
+              const SizedBox(height: 20),
+            ],
             const _QuickActions(),
             if (showBackupNudge) ...[
               const SizedBox(height: 20),
@@ -191,35 +205,30 @@ class _TodayTabState extends State<TodayTab> {
   }
 }
 
-/// "Add INR" and "Add note"; stacked when the font is very large.
+/// Pill shortcuts sharing the row: Add INR, Add note.
 class _QuickActions extends StatelessWidget {
   const _QuickActions();
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final addInr = FilledButton.tonalIcon(
-      onPressed: () => showInrSheet(context),
-      icon: const Icon(Icons.add_chart_rounded),
-      label: Text(l.addInr),
-    );
-    final addNote = FilledButton.tonalIcon(
-      onPressed: () => showNoteSheet(context),
-      icon: const Icon(Icons.edit_note_rounded),
-      label: Text(l.addNote),
-    );
-    final large = MediaQuery.textScalerOf(context).scale(16) > 24;
-    if (large) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [addInr, const SizedBox(height: 8), addNote],
-      );
-    }
     return Row(
       children: [
-        Expanded(child: addInr),
+        Expanded(
+          child: GlassPillAction(
+            icon: Icons.add_chart_rounded,
+            label: l.addInr,
+            onPressed: () => showInrSheet(context),
+          ),
+        ),
         const SizedBox(width: 12),
-        Expanded(child: addNote),
+        Expanded(
+          child: GlassPillAction(
+            icon: Icons.edit_note_rounded,
+            label: l.addNote,
+            onPressed: () => showNoteSheet(context),
+          ),
+        ),
       ],
     );
   }
@@ -337,7 +346,13 @@ class _BackupNudgeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.cloud_off_outlined, color: theme.colorScheme.primary),
+              IconTile(
+                icon: Icons.cloud_off_outlined,
+                color: theme.colorScheme.primary,
+                size: 42,
+                iconSize: 22,
+                radius: 14,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(

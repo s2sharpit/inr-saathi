@@ -1,5 +1,7 @@
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' show Intl;
 
@@ -14,6 +16,11 @@ import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // The bundled font is SIL OFL; list it under About & licences.
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(['Plus Jakarta Sans'], text);
+  });
   // All data is stored on this device in a local SQLite database.
   AppData.init(AppDatabase(driftDatabase(name: 'heartsafe')));
   runApp(const MainApp());

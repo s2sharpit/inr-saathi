@@ -1147,6 +1147,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get started'**
   String get getStarted;
+
+  /// No description provided for @medsOverline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medicine and doses'**
+  String get medsOverline;
+
+  /// No description provided for @todaysDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s dose'**
+  String get todaysDose;
+
+  /// No description provided for @doseOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose options'**
+  String get doseOptionsTitle;
+
+  /// No description provided for @adherenceSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of this month\'s doses taken'**
+  String adherenceSemantics(String percent);
+
+  /// No description provided for @monthSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} so far'**
+  String monthSoFar(String month);
+
+  /// No description provided for @currentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get currentStreak;
+
+  /// No description provided for @dayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String dayCount(int count);
+
+  /// No description provided for @changeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeLabel;
+
+  /// No description provided for @sinceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'since {date}'**
+  String sinceDate(String date);
+
+  /// No description provided for @timeInRange3m.
+  ///
+  /// In en, this message translates to:
+  /// **'In range · 3M'**
+  String get timeInRange3m;
+
+  /// No description provided for @daysSinceTest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day since test} other{days since test}}'**
+  String daysSinceTest(int count);
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @dosesTakenOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} of {total} taken'**
+  String dosesTakenOf(int taken, int total);
+
+  /// No description provided for @targetRangeLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Target range'**
+  String get targetRangeLegend;
+
+  /// No description provided for @inrOverline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trend'**
+  String get inrOverline;
+
+  /// No description provided for @inrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'INR readings'**
+  String get inrTitle;
+
+  /// No description provided for @latestOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest · {date}'**
+  String latestOn(String date);
+
+  /// No description provided for @tapToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit'**
+  String get tapToEdit;
+
+  /// No description provided for @hasNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a note'**
+  String get hasNote;
+
+  /// No description provided for @historyOverline.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings, doses and notes'**
+  String get historyOverline;
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeLabel;
+
+  /// No description provided for @targetShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {min}–{max}'**
+  String targetShort(String min, String max);
+
+  /// No description provided for @inrNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get inrNoteLabel;
+
+  /// No description provided for @inrNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Missed a dose, new medicine'**
+  String get inrNoteHint;
+
+  /// No description provided for @aboutAndLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'About & licences'**
+  String get aboutAndLicences;
+
+  /// No description provided for @languageSystemShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get languageSystemShort;
+
+  /// No description provided for @otherDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Other dose'**
+  String get otherDose;
+
+  /// No description provided for @enterDoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter dose'**
+  String get enterDoseTitle;
+
+  /// No description provided for @doseMgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose (mg)'**
+  String get doseMgLabel;
+
+  /// No description provided for @doseInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a dose from 0.25 to 20 mg, in steps of 0.25'**
+  String get doseInvalid;
+
+  /// No description provided for @addToDoseOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my dose options'**
+  String get addToDoseOptions;
+
+  /// No description provided for @useDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this dose'**
+  String get useDose;
+
+  /// No description provided for @editDoseOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dose options'**
+  String get editDoseOptionsTitle;
+
+  /// No description provided for @doseOptionsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add every dose your doctor has prescribed. They show as quick choices when you mark a dose.'**
+  String get doseOptionsHelp;
+
+  /// No description provided for @addDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addDose;
+
+  /// No description provided for @removeDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {dose}'**
+  String removeDose(String dose);
+
+  /// No description provided for @keepOneDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one dose.'**
+  String get keepOneDose;
+
+  /// No description provided for @doseOptionsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose options saved'**
+  String get doseOptionsSaved;
 }
 
 class _AppLocalizationsDelegate

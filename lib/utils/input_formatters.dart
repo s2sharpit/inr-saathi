@@ -19,6 +19,11 @@ final inrValueFormatters = <TextInputFormatter>[
   _PatternFormatter(RegExp(r'^\d{0,2}([.,]\d?)?$')),
 ];
 
+/// Dose in mg: up to 2 digits and 2 decimal places, e.g. "7.5", "1.25".
+final doseFormatters = <TextInputFormatter>[
+  _PatternFormatter(RegExp(r'^\d{0,2}([.,]\d{0,2})?$')),
+];
+
 /// Indian mobile number: digits only, at most 10.
 final mobileNumberFormatters = <TextInputFormatter>[
   FilteringTextInputFormatter.digitsOnly,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heartsafe_inr/logic/dose_parse.dart';
 import 'package:heartsafe_inr/logic/dose_status.dart';
 import 'package:heartsafe_inr/logic/ttr.dart';
 
@@ -73,6 +74,24 @@ void main() {
         doseState(takenToday: false, scheduled: null, now: now),
         DoseState.due,
       );
+    });
+  });
+
+  group('parseDose', () {
+    test('accepts quarter-mg steps from 0.25 to 20', () {
+      expect(parseDose('7.5'), 7.5);
+      expect(parseDose('1,25'), 1.25);
+      expect(parseDose(' 2 '), 2.0);
+      expect(parseDose('0.25'), 0.25);
+      expect(parseDose('20'), 20.0);
+    });
+
+    test('rejects empty, out of range and odd steps', () {
+      expect(parseDose(''), isNull);
+      expect(parseDose('.'), isNull);
+      expect(parseDose('0'), isNull);
+      expect(parseDose('20.25'), isNull);
+      expect(parseDose('2.3'), isNull);
     });
   });
 }

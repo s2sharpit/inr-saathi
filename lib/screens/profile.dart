@@ -4,6 +4,7 @@ import 'package:heartsafe_inr/widgets/profile_display_view.dart';
 import 'package:heartsafe_inr/data/repositories.dart';
 import 'package:heartsafe_inr/utils/input_formatters.dart';
 import 'package:heartsafe_inr/l10n/l10n.dart';
+import 'package:heartsafe_inr/widgets/glass.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool forceEdit;
@@ -191,24 +192,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onEdit: _startEdit,
       );
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.forceEdit
-              ? context.l.setUpProfile
-              : editing
-              ? context.l.editProfile
-              : context.l.profile,
+    final canPop = Navigator.of(context).canPop();
+    return GlassBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          leadingWidth: canPop ? 68 : null,
+          leading: canPop
+              ? Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: glassDecoration(context, radius: 24),
+                      child: const BackButton(),
+                    ),
+                  ),
+                )
+              : null,
+          title: Text(
+            widget.forceEdit
+                ? context.l.setUpProfile
+                : editing
+                ? context.l.editProfile
+                : context.l.profile,
+          ),
         ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: _loading
-            ? body
-            : SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                child: body,
-              ),
+        body: SafeArea(
+          top: false,
+          child: _loading
+              ? body
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  child: body,
+                ),
+        ),
       ),
     );
   }

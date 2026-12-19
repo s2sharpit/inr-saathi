@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../data/repositories.dart';
 import '../l10n/l10n.dart';
+import '../theme/inr_band.dart';
 import '../utils/format.dart';
+import '../logic/dose_parse.dart';
 import '../utils/input_formatters.dart';
 import 'app_card.dart';
+import 'glass.dart';
+import 'inr_status_card.dart' show RangeGauge;
 
 Future<void> _sheet(BuildContext context, Widget child) => showModalBottomSheet(
   context: context,
@@ -25,31 +29,122 @@ Future<void> showNoteSheet(BuildContext context, {HealthNote? existing}) =>
 Future<void> showDoseLogSheet(BuildContext context, MedicationLogEntry entry) =>
     _sheet(context, _DoseLogSheet(entry: entry));
 
-/// Lets the user pick a past date and time (never in the future).
-Future<DateTime?> pickPastDateTime(
-  BuildContext context,
-  DateTime initial,
-) async {
+/// Add or remove a medication's dose options.
+Future<void> showDoseOptionsSheet(BuildContext context, Medication m) =>
+    _sheet(context, _DoseOptionsSheet(medication: m));
+
+/// Asks for a dose not in the options. Returns the dose and whether to add
+/// it to the options, or null if cancelled.
+Future<({double mg, bool save})?> showOtherDoseDialog(BuildContext context) =>
+    showDialog(context: context, builder: (_) => const _OtherDoseDialog());
+
+/// Picks a dose with [showOtherDoseDialog], saving it to [m]'s options if
+/// asked. Returns the dose, or null if cancelled.
+Future<double?> pickOtherDose(BuildContext context, Medication m) async {
+  final r = await showOtherDoseDialog(context);
+  if (r == null) return null;
+  if (r.save) await AppData.instance.medications.addDosage(m, r.mg);
+  return r.mg;
+}
+
+/// "+ Other dose" chip shown after the dose options.
+class OtherDoseChip extends StatelessWidget {
+  const OtherDoseChip({super.key, required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => ActionChip(
+    avatar: const Icon(Icons.add_rounded, size: 18),
+    label: Text(context.l.otherDose),
+    onPressed: onPressed,
+  );
+}
+
+/// Changes only the date of [current] (never into the future).
+Future<DateTime?> pickPastDate(BuildContext context, DateTime current) async {
   final now = DateTime.now();
   final date = await showDatePicker(
     context: context,
-    initialDate: initial.isAfter(now) ? now : initial,
+    initialDate: current.isAfter(now) ? now : current,
     firstDate: DateTime(now.year - 5),
     lastDate: now,
   );
-  if (date == null || !context.mounted) return null;
-  final time = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay.fromDateTime(initial),
-  );
+  if (date == null) return null;
   final picked = DateTime(
     date.year,
     date.month,
     date.day,
-    time?.hour ?? initial.hour,
-    time?.minute ?? initial.minute,
+    current.hour,
+    current.minute,
   );
   return picked.isAfter(now) ? now : picked;
+}
+
+/// Changes only the time of [current] (never into the future).
+Future<DateTime?> pickPastTime(BuildContext context, DateTime current) async {
+  final time = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(current),
+  );
+  if (time == null) return null;
+  final picked = DateTime(
+    current.year,
+    current.month,
+    current.day,
+    time.hour,
+    time.minute,
+  );
+  final now = DateTime.now();
+  return picked.isAfter(now) ? now : picked;
+}
+
+/// Date and time as two tiles side by side (stacked with very large text).
+class _DateTimeFields extends StatelessWidget {
+  const _DateTimeFields({
+    required this.value,
+    required this.onChanged,
+    required this.dateLabel,
+  });
+
+  final DateTime value;
+  final ValueChanged<DateTime> onChanged;
+  final String dateLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final date = PickerField(
+      icon: Icons.event_outlined,
+      label: dateLabel,
+      value: fmtDate(value),
+      onTap: () async {
+        final p = await pickPastDate(context, value);
+        if (p != null) onChanged(p);
+      },
+    );
+    final time = PickerField(
+      icon: Icons.schedule_outlined,
+      label: l.timeLabel,
+      value: fmtTime(value),
+      onTap: () async {
+        final p = await pickPastTime(context, value);
+        if (p != null) onChanged(p);
+      },
+    );
+    if (MediaQuery.textScalerOf(context).scale(16) > 22) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [date, const SizedBox(height: 10), time],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: date),
+        const SizedBox(width: 10),
+        Expanded(child: time),
+      ],
+    );
+  }
 }
 
 class _SheetScaffold extends StatelessWidget {
@@ -72,7 +167,11 @@ class _SheetScaffold extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 20),
             ...children,
           ],
@@ -134,7 +233,9 @@ class _InrSheetState extends State<_InrSheet> {
   late final _value = TextEditingController(
     text: widget.existing == null ? '' : fmtInr(widget.existing!.value),
   );
+  late final _note = TextEditingController(text: widget.existing?.notes ?? '');
   late DateTime _measuredAt = widget.existing?.measuredAt ?? DateTime.now();
+  late final Stream<UserProfile?> _profile = AppData.instance.profile.watch();
   String? _error;
   bool _busy = false;
 
@@ -143,12 +244,13 @@ class _InrSheetState extends State<_InrSheet> {
   @override
   void dispose() {
     _value.dispose();
+    _note.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final picked = await pickPastDateTime(context, _measuredAt);
-    if (picked != null && mounted) setState(() => _measuredAt = picked);
+  double? get _typed {
+    final v = double.tryParse(_value.text.trim().replaceAll(',', '.'));
+    return v == null || v < 0.5 || v > 10 ? null : v;
   }
 
   Future<bool> _confirmUnusual(double v) async {
@@ -186,6 +288,7 @@ class _InrSheetState extends State<_InrSheet> {
 
     setState(() => _busy = true);
     final repo = AppData.instance.inr;
+    final note = _note.text.trim().isEmpty ? null : _note.text.trim();
     await _saveAndClose(
       context,
       () => _editing
@@ -193,8 +296,9 @@ class _InrSheetState extends State<_InrSheet> {
               widget.existing!.id,
               value: value,
               measuredAt: _measuredAt,
+              notes: note,
             )
-          : repo.add(value, measuredAt: _measuredAt),
+          : repo.add(value, measuredAt: _measuredAt, notes: note),
       _editing ? l.readingUpdated : l.inrSaved(fmtInr(value)),
       () => mounted ? setState(() => _busy = false) : null,
     );
@@ -222,6 +326,7 @@ class _InrSheetState extends State<_InrSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final theme = Theme.of(context);
     return _SheetScaffold(
       title: _editing ? l.editInrTitle : l.addInrTitle,
       children: [
@@ -231,28 +336,83 @@ class _InrSheetState extends State<_InrSheet> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: inrValueFormatters,
           textInputAction: TextInputAction.done,
-          style: Theme.of(context).textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.displayMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
           decoration: InputDecoration(
             labelText: l.inrValueLabel,
+            floatingLabelAlignment: FloatingLabelAlignment.center,
             hintText: l.inrValueHint,
             errorText: _error,
           ),
-          onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
-          },
+          onChanged: (_) => setState(() => _error = null),
           onSubmitted: (_) => _save(),
         ),
-        const SizedBox(height: 12),
-        PickerField(
-          icon: Icons.event_outlined,
-          label: l.measuredLabel,
-          value: fmtDateTime(_measuredAt),
-          onTap: _pickDate,
+        const SizedBox(height: 14),
+        // Live status against the user's target range.
+        StreamBuilder<UserProfile?>(
+          stream: _profile,
+          builder: (context, snap) {
+            final min = snap.data?.inrMin ?? 2.0;
+            final max = snap.data?.inrMax ?? 3.0;
+            final v = _typed;
+            return AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              child: v == null
+                  ? Text(
+                      l.yourTargetRange(fmtInr(min), fmtInr(max)),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    )
+                  : Column(
+                      children: [
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            StatusPill(InrBand.of(v, min, max)),
+                            Text(
+                              l.targetShort(fmtInr(min), fmtInr(max)),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        RangeGauge(value: v, min: min, max: max),
+                      ],
+                    ),
+            );
+          },
         ),
-        const SizedBox(height: 24),
-        FilledButton(
+        const SizedBox(height: 18),
+        _DateTimeFields(
+          value: _measuredAt,
+          dateLabel: l.measuredLabel,
+          onChanged: (d) => setState(() => _measuredAt = d),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _note,
+          textCapitalization: TextCapitalization.sentences,
+          minLines: 2,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: l.inrNoteLabel,
+            hintText: l.inrNoteHint,
+            alignLabelWithHint: true,
+          ),
+        ),
+        const SizedBox(height: 22),
+        GradientButton(
           onPressed: _busy ? null : _save,
-          child: Text(_editing ? l.saveChanges : l.saveReading),
+          label: Text(_editing ? l.saveChanges : l.saveReading),
         ),
         if (_editing) ...[
           const SizedBox(height: 8),
@@ -363,10 +523,10 @@ class _NoteSheetState extends State<_NoteSheet> {
             alignLabelWithHint: true,
           ),
         ),
-        const SizedBox(height: 24),
-        FilledButton(
+        const SizedBox(height: 22),
+        GradientButton(
           onPressed: _busy ? null : _save,
-          child: Text(_editing ? l.saveChanges : l.saveNote),
+          label: Text(_editing ? l.saveChanges : l.saveNote),
         ),
         if (_editing) ...[
           const SizedBox(height: 8),
@@ -432,6 +592,7 @@ class _DoseLogSheetState extends State<_DoseLogSheet> {
     final options = {
       ...MedicationRepository.dosagesOf(widget.entry.medication),
       widget.entry.log.dosage,
+      _dose,
     }.toList()..sort();
     return _SheetScaffold(
       title: l.editDoseTitle(widget.entry.medicationName),
@@ -448,25 +609,243 @@ class _DoseLogSheetState extends State<_DoseLogSheet> {
                 selected: _dose == mg,
                 onSelected: (_) => setState(() => _dose = mg),
               ),
+            OtherDoseChip(
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final mg = await pickOtherDose(
+                        context,
+                        widget.entry.medication,
+                      );
+                      if (mg != null && mounted) setState(() => _dose = mg);
+                    },
+            ),
           ],
         ),
         const SizedBox(height: 16),
-        PickerField(
-          icon: Icons.schedule_outlined,
-          label: l.takenAtLabel,
-          value: fmtDateTime(_at),
-          onTap: () async {
-            final picked = await pickPastDateTime(context, _at);
-            if (picked != null && mounted) setState(() => _at = picked);
-          },
+        _DateTimeFields(
+          value: _at,
+          dateLabel: l.takenAtLabel,
+          onChanged: (d) => setState(() => _at = d),
         ),
-        const SizedBox(height: 24),
-        FilledButton(
+        const SizedBox(height: 22),
+        GradientButton(
           onPressed: _busy ? null : _save,
-          child: Text(l.saveChanges),
+          label: Text(l.saveChanges),
         ),
         const SizedBox(height: 8),
         _DeleteButton(label: l.deleteDose, onPressed: _busy ? null : _delete),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------- Dose options
+
+class _OtherDoseDialog extends StatefulWidget {
+  const _OtherDoseDialog();
+
+  @override
+  State<_OtherDoseDialog> createState() => _OtherDoseDialogState();
+}
+
+class _OtherDoseDialogState extends State<_OtherDoseDialog> {
+  final _controller = TextEditingController();
+  bool _save = true;
+  bool _showError = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final mg = parseDose(_controller.text);
+    if (mg == null) {
+      setState(() => _showError = true);
+      return;
+    }
+    Navigator.of(context).pop((mg: mg, save: _save));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      title: Text(l.enterDoseTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: doseFormatters,
+            textInputAction: TextInputAction.done,
+            onChanged: (_) {
+              if (_showError) setState(() => _showError = false);
+            },
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: l.doseMgLabel,
+              suffixText: 'mg',
+              errorText: _showError ? l.doseInvalid : null,
+              errorMaxLines: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          CheckboxListTile(
+            value: _save,
+            onChanged: (v) => setState(() => _save = v ?? false),
+            title: Text(l.addToDoseOptions),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(l.useDose)),
+      ],
+    );
+  }
+}
+
+class _DoseOptionsSheet extends StatefulWidget {
+  const _DoseOptionsSheet({required this.medication});
+  final Medication medication;
+
+  @override
+  State<_DoseOptionsSheet> createState() => _DoseOptionsSheetState();
+}
+
+class _DoseOptionsSheetState extends State<_DoseOptionsSheet> {
+  late final List<double> _doses = MedicationRepository.dosagesOf(
+    widget.medication,
+  )..sort();
+  final _controller = TextEditingController();
+  bool _showError = false;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final mg = parseDose(_controller.text);
+    if (mg == null) {
+      setState(() => _showError = true);
+      return;
+    }
+    setState(() {
+      if (!_doses.contains(mg)) {
+        _doses
+          ..add(mg)
+          ..sort();
+      }
+      _controller.clear();
+      _showError = false;
+    });
+  }
+
+  Future<void> _save() async {
+    final l = context.l;
+    setState(() => _busy = true);
+    await _saveAndClose(
+      context,
+      () =>
+          AppData.instance.medications.setDosages(widget.medication.id, _doses),
+      l.doseOptionsSaved,
+      () => mounted ? setState(() => _busy = false) : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l;
+    final canRemove = _doses.length > 1;
+    return _SheetScaffold(
+      title: l.editDoseOptionsTitle,
+      children: [
+        Text(
+          l.doseOptionsHelp,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final mg in _doses)
+              InputChip(
+                label: Text(fmtDose(mg)),
+                onDeleted: canRemove
+                    ? () => setState(() => _doses.remove(mg))
+                    : null,
+                deleteButtonTooltipMessage: l.removeDose(fmtDose(mg)),
+              ),
+          ],
+        ),
+        if (!canRemove) ...[
+          const SizedBox(height: 6),
+          Text(
+            l.keepOneDose,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: doseFormatters,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) {
+                  if (_showError) setState(() => _showError = false);
+                },
+                onSubmitted: (_) => _add(),
+                decoration: InputDecoration(
+                  labelText: l.doseMgLabel,
+                  suffixText: 'mg',
+                  errorText: _showError ? l.doseInvalid : null,
+                  errorMaxLines: 2,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: FilledButton.tonalIcon(
+                onPressed: _add,
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l.addDose),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        GradientButton(
+          onPressed: _busy ? null : _save,
+          label: Text(l.saveChanges),
+        ),
       ],
     );
   }

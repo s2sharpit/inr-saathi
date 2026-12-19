@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../theme/app_theme.dart';
 import '../theme/inr_band.dart';
+import 'glass.dart';
 
-/// White rounded card used for every section of the app.
+/// Frosted glass card used for every section of the app.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(18),
     this.onTap,
     this.borderColor,
+    this.radius = 26,
   });
 
   final Widget child;
@@ -19,19 +22,79 @@ class AppCard extends StatelessWidget {
 
   /// Highlights the card, e.g. amber for an overdue dose.
   final Color? borderColor;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: borderColor == null
-          ? null
-          : RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: borderColor!, width: 2),
+    final shape = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: glassDecoration(
+        context,
+        radius: radius,
+        borderColor: borderColor,
+        borderWidth: borderColor == null ? 1 : 2,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: shape,
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null
+            ? content
+            : InkWell(onTap: onTap, borderRadius: shape, child: content),
+      ),
+    );
+  }
+}
+
+/// Small inset tile inside a card, e.g. a stat.
+class StatTile extends StatelessWidget {
+  const StatTile({
+    super.key,
+    required this.value,
+    required this.label,
+    this.valueColor,
+    this.glass = false,
+  });
+
+  final String value;
+  final String label;
+  final Color? valueColor;
+
+  /// A standalone glass card rather than a tinted tile inside a card.
+  final bool glass;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: glass
+          ? glassDecoration(context, radius: 20)
+          : BoxDecoration(
+              color: GlassTokens.of(context).tileFill,
+              borderRadius: BorderRadius.circular(16),
             ),
-      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: valueColor,
+              fontSize: glass ? 21 : 17,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -206,16 +269,19 @@ class PickerField extends StatelessWidget {
     final theme = Theme.of(context);
     return Material(
       color: theme.inputDecorationTheme.fillColor,
-      borderRadius: BorderRadius.circular(14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              Icon(icon, color: theme.colorScheme.onSurfaceVariant),
-              const SizedBox(width: 16),
+              Icon(icon, color: theme.colorScheme.primary, size: 22),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,11 +293,10 @@ class PickerField extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(value, style: theme.textTheme.bodyLarge),
+                    Text(value, style: theme.textTheme.titleSmall, maxLines: 2),
                   ],
                 ),
               ),
-              Icon(Icons.edit_outlined, color: theme.colorScheme.primary),
             ],
           ),
         ),

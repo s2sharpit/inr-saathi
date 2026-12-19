@@ -8,6 +8,7 @@ import '../../utils/combine.dart';
 import '../../utils/format.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/entry_sheets.dart';
+import '../../widgets/glass.dart';
 
 enum _Filter {
   all,
@@ -102,21 +103,31 @@ class _HistoryTabState extends State<HistoryTab> {
           groups.putIfAbsent(dateOnly(e.at), () => []).add(e);
         }
 
+        final picker = SegmentedButton<_Filter>(
+          showSelectedIcon: false,
+          segments: [
+            for (final f in _Filter.values)
+              ButtonSegment(value: f, label: Text(f.label(l))),
+          ],
+          selected: {_filter},
+          onSelectionChanged: (s) => setState(() => _filter = s.first),
+        );
+
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          padding: const EdgeInsets.fromLTRB(
+            16,
+            4,
+            16,
+            AppTheme.pageBottomPadding,
+          ),
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final f in _Filter.values)
-                  ChoiceChip(
-                    label: Text(f.label(l)),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
-                  ),
-              ],
-            ),
+            if (MediaQuery.textScalerOf(context).scale(16) > 24)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: picker,
+              )
+            else
+              SizedBox(width: double.infinity, child: picker),
             const SizedBox(height: 8),
             if (shown.isEmpty)
               Padding(
@@ -141,11 +152,12 @@ class _HistoryTabState extends State<HistoryTab> {
               ),
             for (final day in groups.entries) ...[
               SectionTitle(fmtDayHeader(l, day.key)),
-              Card(
+              AppCard(
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
                     for (var i = 0; i < day.value.length; i++) ...[
-                      if (i > 0) const Divider(indent: 72),
+                      if (i > 0) const Divider(indent: 70, endIndent: 16),
                       _EntryTile(
                         entry: day.value[i],
                         min: data.min,
@@ -182,6 +194,7 @@ class _EntryTile extends StatelessWidget {
       Color color,
       String title,
       String? subtitle,
+      Color? subtitleColor,
       VoidCallback onTap,
     ) = switch (entry.source) {
       InrLog r => () {
@@ -191,16 +204,16 @@ class _EntryTile extends StatelessWidget {
           band.colorIn(status),
           l.historyInr(fmtInr(r.value), band.label(l)),
           r.notes,
+          null,
           () => showInrSheet(context, existing: r),
         );
       }(),
       MedicationLogEntry e => (
         e.log.taken ? Icons.medication_rounded : Icons.warning_amber_rounded,
         e.log.taken ? theme.colorScheme.primary : status.above,
-        e.log.taken
-            ? l.historyDoseTaken(e.medicationName, fmtDose(e.log.dosage))
-            : l.historyDoseMissed(e.medicationName, fmtDose(e.log.dosage)),
-        null,
+        '${e.medicationName} ${fmtDose(e.log.dosage)}',
+        e.log.taken ? l.legendTaken : l.legendMissed,
+        e.log.taken ? status.within : status.above,
         () => showDoseLogSheet(context, e),
       ),
       HealthNote n => (
@@ -208,32 +221,66 @@ class _EntryTile extends StatelessWidget {
         status.note,
         n.title,
         n.content.isEmpty ? null : n.content,
+        null,
         () => showNoteSheet(context, existing: n),
       ),
       _ => throw StateError('Unknown history entry'),
     };
 
-    return ListTile(
+    return InkWell(
       onTap: onTap,
-      contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-      leading: CircleAvatar(
-        radius: 22,
-        backgroundColor: color.withValues(alpha: 0.12),
-        child: Icon(icon, color: color),
-      ),
-      title: Text(
-        title,
-        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        [fmtTime(entry.at), ?subtitle].join(' · '),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconTile(
+              icon: icon,
+              color: color,
+              size: 40,
+              iconSize: 21,
+              radius: 13,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall),
+                  if (subtitle != null)
+                    Text(
+                      subtitle,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color:
+                            subtitleColor ?? theme.colorScheme.onSurfaceVariant,
+                        fontWeight: subtitleColor != null
+                            ? FontWeight.w700
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                fmtTime(entry.at),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: theme.colorScheme.onSurfaceVariant,
+              semanticLabel: l.edit,
+            ),
+          ],
         ),
       ),
-      trailing: Icon(Icons.chevron_right_rounded, semanticLabel: l.edit),
     );
   }
 }
