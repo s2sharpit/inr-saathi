@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/s2sharpit/heartsafe_inr/compare/v0.2.0...v0.3.0) (2026-12-20)
+
+
+### Features
+
+* daily dose reminders with Taken and Snooze ([0b69371](https://github.com/s2sharpit/heartsafe_inr/commit/0b69371015d69a30dc230b8633f63087b489c5df))
+* lock entries 24 hours after they are saved ([58b2738](https://github.com/s2sharpit/heartsafe_inr/commit/58b27388a5d6faaab5b49cda623bd2286fb5458b))
+* theme picker and a short About screen ([772663c](https://github.com/s2sharpit/heartsafe_inr/commit/772663c872a94fd33b0e1f619d6068729287f355))
+
+
+### Bug fixes
+
+* hide the dose Taken/Undo snackbar after 6 seconds ([e371928](https://github.com/s2sharpit/heartsafe_inr/commit/e371928b9a7fa75c1dbfb7adc21e4c580977fffa))
+
 ## [0.2.0](https://github.com/s2sharpit/heartsafe_inr/compare/v0.1.0...v0.2.0) (2026-12-19)
 
 
