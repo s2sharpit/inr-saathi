@@ -46,7 +46,7 @@ test/                 Unit tests for logic and repositories
 docs/                 PRD, release guide, Play Store assets and privacy policy
 ```
 
-The Dart package is still named `heartsafe_inr`, from the app's earlier name. The Android application ID is `dev.s2sharpit.inrsaathi`.
+One identifier is used everywhere: the Dart package `inrsaathi`, the app ID `dev.s2sharpit.inrsaathi` (Android, iOS, macOS, Linux) and the database file `inrsaathi.sqlite`.
 
 ## Getting started
 

@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heartsafe_inr/data/database.dart';
-import 'package:heartsafe_inr/data/repositories.dart';
+import 'package:inrsaathi/data/database.dart';
+import 'package:inrsaathi/data/repositories.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;

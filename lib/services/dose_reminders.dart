@@ -6,9 +6,11 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../data/database.dart';
+import '../data/db_file.dart';
 import '../data/repositories.dart';
 import '../l10n/app_localizations.dart';
 import '../logic/reminder_plan.dart';
@@ -16,9 +18,15 @@ import '../utils/format.dart';
 
 /// Opens the app's database. Shared across isolates so a dose marked from a
 /// notification (in a background isolate) shows up at once in the open app.
+/// The file lives in the app's documents folder, as drift_flutter's default;
+/// one from before the rename is moved to the new name first.
 QueryExecutor openAppDatabase() => driftDatabase(
-  name: 'heartsafe',
-  native: const DriftNativeOptions(shareAcrossIsolates: true),
+  name: databaseName,
+  native: DriftNativeOptions(
+    shareAcrossIsolates: true,
+    databasePath: () async =>
+        (await databaseFileIn(await getApplicationDocumentsDirectory())).path,
+  ),
 );
 
 /// What may stop reminders from arriving (Android).

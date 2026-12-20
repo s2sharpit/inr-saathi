@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:heartsafe_inr/data/repositories.dart';
-import 'package:heartsafe_inr/l10n/l10n.dart';
-import 'package:heartsafe_inr/screens/profile.dart';
+import 'package:inrsaathi/data/repositories.dart';
+import 'package:inrsaathi/l10n/l10n.dart';
+import 'package:inrsaathi/screens/profile.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';

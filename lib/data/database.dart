@@ -87,7 +87,7 @@ class AppSettings extends Table {
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  /// In the app, pass `driftDatabase(name: 'heartsafe')` (see main.dart);
+  /// In the app, pass `openAppDatabase()` (see main.dart);
   /// in tests, an in-memory `NativeDatabase.memory()`.
   AppDatabase(super.executor);
 
