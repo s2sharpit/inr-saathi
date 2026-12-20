@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../data/repositories.dart';
 import '../l10n/l10n.dart';
+import '../services/dose_reminders.dart';
 import '../utils/format.dart';
 import '../widgets/entry_sheets.dart';
 import '../widgets/glass.dart';
@@ -30,6 +31,24 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _profile = AppData.instance.profile.watch();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askForReminders());
+  }
+
+  /// Asks once for the notification permission (Android 13+) so dose
+  /// reminders can be shown. If refused, Today shows a card to fix it.
+  Future<void> _askForReminders() async {
+    final settings = AppData.instance.settings;
+    if (await settings.get(SettingsRepository.notificationPermissionAsked) !=
+        null) {
+      return;
+    }
+    await settings.set(SettingsRepository.notificationPermissionAsked, '1');
+    try {
+      await DoseReminders.requestNotifications();
+      await DoseReminders.sync(AppData.instance);
+    } catch (_) {
+      // Reminders are unavailable on this device; the app works without.
+    }
   }
 
   void _goTo(int i) => setState(() => _index = i);

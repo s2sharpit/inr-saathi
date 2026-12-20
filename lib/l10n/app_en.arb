@@ -541,5 +541,59 @@
     }
   },
   "keepOneDose": "Keep at least one dose.",
-  "doseOptionsSaved": "Dose options saved"
+  "doseOptionsSaved": "Dose options saved",
+  "reminderChannelName": "Dose reminders",
+  "reminderChannelDescription": "A reminder at your daily dose time.",
+  "reminderTitle": "Time for your {medicine}",
+  "@reminderTitle": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBody": "Take {dose} and tap Taken.",
+  "@reminderBody": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBodyNoDose": "Open the app to mark your dose.",
+  "followUpTitle": "Did you take your {medicine}?",
+  "@followUpTitle": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "followUpBody": "It was due at {time}.",
+  "@followUpBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "snoozeAction": "Snooze 15 min",
+  "remindersSection": "Reminders",
+  "doseReminderSwitch": "Daily dose reminder",
+  "doseReminderHelp": "Every day at {time}",
+  "@doseReminderHelp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "followUpSwitch": "Remind again after 1 hour",
+  "followUpHelp": "Only if the dose isn't marked yet",
+  "batteryHint": "If reminders don't arrive, set battery usage for INR Saathi to \"Unrestricted\" in phone settings.",
+  "notificationsBlockedTitle": "Reminders are off",
+  "notificationsBlockedBody": "Allow notifications so INR Saathi can remind you to take your dose.",
+  "exactAlarmsBlockedTitle": "Reminders may come late",
+  "exactAlarmsBlockedBody": "Turn on \"Alarms & reminders\" for INR Saathi so reminders come on time.",
+  "allowAction": "Allow"
 }

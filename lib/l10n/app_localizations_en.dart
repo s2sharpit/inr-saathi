@@ -774,4 +774,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseOptionsSaved => 'Dose options saved';
+
+  @override
+  String get reminderChannelName => 'Dose reminders';
+
+  @override
+  String get reminderChannelDescription =>
+      'A reminder at your daily dose time.';
+
+  @override
+  String reminderTitle(String medicine) {
+    return 'Time for your $medicine';
+  }
+
+  @override
+  String reminderBody(String dose) {
+    return 'Take $dose and tap Taken.';
+  }
+
+  @override
+  String get reminderBodyNoDose => 'Open the app to mark your dose.';
+
+  @override
+  String followUpTitle(String medicine) {
+    return 'Did you take your $medicine?';
+  }
+
+  @override
+  String followUpBody(String time) {
+    return 'It was due at $time.';
+  }
+
+  @override
+  String get snoozeAction => 'Snooze 15 min';
+
+  @override
+  String get remindersSection => 'Reminders';
+
+  @override
+  String get doseReminderSwitch => 'Daily dose reminder';
+
+  @override
+  String doseReminderHelp(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get followUpSwitch => 'Remind again after 1 hour';
+
+  @override
+  String get followUpHelp => 'Only if the dose isn\'t marked yet';
+
+  @override
+  String get batteryHint =>
+      'If reminders don\'t arrive, set battery usage for INR Saathi to \"Unrestricted\" in phone settings.';
+
+  @override
+  String get notificationsBlockedTitle => 'Reminders are off';
+
+  @override
+  String get notificationsBlockedBody =>
+      'Allow notifications so INR Saathi can remind you to take your dose.';
+
+  @override
+  String get exactAlarmsBlockedTitle => 'Reminders may come late';
+
+  @override
+  String get exactAlarmsBlockedBody =>
+      'Turn on \"Alarms & reminders\" for INR Saathi so reminders come on time.';
+
+  @override
+  String get allowAction => 'Allow';
 }

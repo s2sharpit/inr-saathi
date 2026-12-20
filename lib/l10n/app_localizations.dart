@@ -1375,6 +1375,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dose options saved'**
   String get doseOptionsSaved;
+
+  /// No description provided for @reminderChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose reminders'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder at your daily dose time.'**
+  String get reminderChannelDescription;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your {medicine}'**
+  String reminderTitle(String medicine);
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {dose} and tap Taken.'**
+  String reminderBody(String dose);
+
+  /// No description provided for @reminderBodyNoDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app to mark your dose.'**
+  String get reminderBodyNoDose;
+
+  /// No description provided for @followUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you take your {medicine}?'**
+  String followUpTitle(String medicine);
+
+  /// No description provided for @followUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It was due at {time}.'**
+  String followUpBody(String time);
+
+  /// No description provided for @snoozeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 15 min'**
+  String get snoozeAction;
+
+  /// No description provided for @remindersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersSection;
+
+  /// No description provided for @doseReminderSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily dose reminder'**
+  String get doseReminderSwitch;
+
+  /// No description provided for @doseReminderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String doseReminderHelp(String time);
+
+  /// No description provided for @followUpSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind again after 1 hour'**
+  String get followUpSwitch;
+
+  /// No description provided for @followUpHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if the dose isn\'t marked yet'**
+  String get followUpHelp;
+
+  /// No description provided for @batteryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If reminders don\'t arrive, set battery usage for INR Saathi to \"Unrestricted\" in phone settings.'**
+  String get batteryHint;
+
+  /// No description provided for @notificationsBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are off'**
+  String get notificationsBlockedTitle;
+
+  /// No description provided for @notificationsBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications so INR Saathi can remind you to take your dose.'**
+  String get notificationsBlockedBody;
+
+  /// No description provided for @exactAlarmsBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may come late'**
+  String get exactAlarmsBlockedTitle;
+
+  /// No description provided for @exactAlarmsBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on \"Alarms & reminders\" for INR Saathi so reminders come on time.'**
+  String get exactAlarmsBlockedBody;
+
+  /// No description provided for @allowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allowAction;
 }
 
 class _AppLocalizationsDelegate

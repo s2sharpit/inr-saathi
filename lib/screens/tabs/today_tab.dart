@@ -12,6 +12,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/entry_sheets.dart';
 import '../../widgets/glass.dart';
 import '../../widgets/inr_status_card.dart';
+import '../../widgets/reminder_widgets.dart';
 import '../../widgets/today_doses.dart';
 import '../../widgets/week_dose_strip.dart';
 
@@ -165,6 +166,7 @@ class _TodayTabState extends State<TodayTab> {
             AppTheme.pageBottomPadding,
           ),
           children: [
+            const ReminderBlockCard(),
             if (showOnboarding) ...[
               _OnboardingCard(hasReading: hasReading, hasDose: hasDose),
               const SizedBox(height: 8),

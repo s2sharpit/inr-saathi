@@ -756,4 +756,74 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get doseOptionsSaved => 'खुराक विकल्प सेव हो गए';
+
+  @override
+  String get reminderChannelName => 'खुराक रिमाइंडर';
+
+  @override
+  String get reminderChannelDescription => 'रोज़ की खुराक के समय रिमाइंडर।';
+
+  @override
+  String reminderTitle(String medicine) {
+    return '$medicine लेने का समय';
+  }
+
+  @override
+  String reminderBody(String dose) {
+    return '$dose लें और \'ले ली\' दबाएँ।';
+  }
+
+  @override
+  String get reminderBodyNoDose => 'खुराक दर्ज करने के लिए ऐप खोलें।';
+
+  @override
+  String followUpTitle(String medicine) {
+    return 'क्या आपने $medicine ले ली?';
+  }
+
+  @override
+  String followUpBody(String time) {
+    return 'यह $time बजे लेनी थी।';
+  }
+
+  @override
+  String get snoozeAction => '15 मिनट बाद';
+
+  @override
+  String get remindersSection => 'रिमाइंडर';
+
+  @override
+  String get doseReminderSwitch => 'रोज़ खुराक का रिमाइंडर';
+
+  @override
+  String doseReminderHelp(String time) {
+    return 'हर दिन $time बजे';
+  }
+
+  @override
+  String get followUpSwitch => '1 घंटे बाद फिर याद दिलाएँ';
+
+  @override
+  String get followUpHelp => 'सिर्फ़ तब, जब खुराक दर्ज न हुई हो';
+
+  @override
+  String get batteryHint =>
+      'अगर रिमाइंडर न आएँ, तो फ़ोन की सेटिंग में INR साथी की बैटरी उपयोग को \"Unrestricted\" (बिना रोक) पर रखें।';
+
+  @override
+  String get notificationsBlockedTitle => 'रिमाइंडर बंद हैं';
+
+  @override
+  String get notificationsBlockedBody =>
+      'नोटिफ़िकेशन की अनुमति दें, ताकि INR साथी आपको खुराक याद दिला सके।';
+
+  @override
+  String get exactAlarmsBlockedTitle => 'रिमाइंडर देर से आ सकते हैं';
+
+  @override
+  String get exactAlarmsBlockedBody =>
+      'INR साथी के लिए \"Alarms & reminders\" चालू करें, ताकि रिमाइंडर समय पर आएँ।';
+
+  @override
+  String get allowAction => 'अनुमति दें';
 }

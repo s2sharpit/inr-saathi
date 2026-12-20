@@ -385,6 +385,15 @@ class SettingsRepository {
   static const onboardingDismissed = 'onboarding_dismissed';
   static const backupNudgeSnoozedUntil = 'backup_nudge_snoozed_until';
 
+  /// Dose reminders; on unless set to '0'.
+  static const remindersEnabled = 'reminders_enabled';
+
+  /// Second reminder an hour after the dose time; on unless set to '0'.
+  static const reminderFollowUp = 'reminder_follow_up';
+
+  /// Set once the notification permission has been asked for.
+  static const notificationPermissionAsked = 'notification_permission_asked';
+
   SingleOrNullSelectable<AppSetting> _row(String key) =>
       _db.select(_db.appSettings)..where((s) => s.key.equals(key));
 

@@ -1,4 +1,5 @@
-import 'package:drift_flutter/drift_flutter.dart';
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import 'screens/profile.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
 import 'screens/welcome.dart';
+import 'services/dose_reminders.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -22,7 +24,14 @@ void main() {
     yield LicenseEntryWithLineBreaks(['Plus Jakarta Sans'], text);
   });
   // All data is stored on this device in a local SQLite database.
-  AppData.init(AppDatabase(driftDatabase(name: 'heartsafe')));
+  AppData.init(AppDatabase(openAppDatabase()));
+  // Dose reminders follow the profile, doses and settings; "today" may
+  // have changed while the app was in the background.
+  unawaited(DoseReminders.start(AppData.instance));
+  AppLifecycleListener(
+    onResume: () =>
+        unawaited(DoseReminders.sync(AppData.instance).catchError((_) {})),
+  );
   runApp(const MainApp());
 }
 

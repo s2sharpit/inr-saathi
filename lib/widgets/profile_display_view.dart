@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import 'app_card.dart';
 import 'glass.dart';
+import 'reminder_widgets.dart';
 
 class ProfileDisplayView extends StatelessWidget {
   final String name;
@@ -167,6 +168,9 @@ class ProfileDisplayView extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        SectionTitle(l.remindersSection),
+        ReminderSettings(medTime: medTime),
         const SizedBox(height: 16),
         SectionTitle(l.language),
         const _LanguagePicker(),
