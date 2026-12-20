@@ -49,6 +49,7 @@ jobs:
     outputs:
       release_created: ${{ steps.rp.outputs.release_created }}
       version: ${{ steps.rp.outputs.version }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
       - id: rp
         uses: googleapis/release-please-action@v4
@@ -59,7 +60,9 @@ jobs:
   deploy:
     needs: [test, release-please]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    permissions:
+      contents: write # attach the APK to the GitHub release
     env:
       TRACK: ${{ inputs.track || (needs.release-please.outputs.release_created == 'true' && (vars.PLAY_RELEASE_TRACK || 'alpha')) || 'internal' }}
     steps:
@@ -143,6 +146,20 @@ jobs:
           track: ${{ env.TRACK }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           mappingFile: ${{ env.MAPPING_FILE }}
+
+      # Releases only: a signed APK that can be installed directly, attached
+      # to the GitHub release that release-please just created.
+      - name: Attach APK to the GitHub release
+        if: needs.release-please.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+        run: |
+          flutter build apk --release --build-number="$VERSION_CODE"
+          apk="build/app/outputs/flutter-apk/inr-saathi-$VERSION.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$apk"
+          gh release upload "$TAG" "$apk" --clobber
 
       - name: Remove signing files
         if: always()
