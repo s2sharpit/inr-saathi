@@ -731,10 +731,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inrNoteHint => 'e.g. Missed a dose, new medicine';
 
   @override
-  String get aboutAndLicences => 'About & licences';
+  String get about => 'About';
+
+  @override
+  String get openSourceLicences => 'Open-source licences';
+
+  @override
+  String builtBy(String name) {
+    return 'Built by $name';
+  }
 
   @override
   String get languageSystemShort => 'Phone';
+
+  @override
+  String get themeSection => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 
   @override
   String get otherDose => 'Other dose';

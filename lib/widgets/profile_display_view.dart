@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heartsafe_inr/data/repositories.dart';
+import 'package:heartsafe_inr/screens/about.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
@@ -174,6 +175,9 @@ class ProfileDisplayView extends StatelessWidget {
         const SizedBox(height: 16),
         SectionTitle(l.language),
         const _LanguagePicker(),
+        const SizedBox(height: 16),
+        SectionTitle(l.themeSection),
+        const _ThemePicker(),
         const SizedBox(height: 20),
         SectionTitle(l.yourData),
         AppCard(
@@ -201,11 +205,9 @@ class ProfileDisplayView extends StatelessWidget {
         const SizedBox(height: 12),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          onTap: () => showLicensePage(
-            context: context,
-            applicationName: l.appName,
-            applicationLegalese: l.disclaimerLong,
-          ),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const AboutScreen())),
           child: Row(
             children: [
               IconTile(
@@ -216,12 +218,7 @@ class ProfileDisplayView extends StatelessWidget {
                 radius: 13,
               ),
               const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  l.aboutAndLicences,
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
+              Expanded(child: Text(l.about, style: theme.textTheme.titleSmall)),
               Icon(
                 Icons.chevron_right_rounded,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -310,13 +307,62 @@ class _LanguagePicker extends StatelessWidget {
                 : settings.set(SettingsRepository.locale, v);
           },
         );
-        if (MediaQuery.textScalerOf(context).scale(16) > 24) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: picker,
-          );
-        }
-        return SizedBox(width: double.infinity, child: picker);
+        return _fitPicker(context, picker);
+      },
+    );
+  }
+}
+
+/// Fills the width, or scrolls sideways when large text would not fit.
+Widget _fitPicker(BuildContext context, Widget picker) {
+  if (MediaQuery.textScalerOf(context).scale(16) > 24) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: picker,
+    );
+  }
+  return SizedBox(width: double.infinity, child: picker);
+}
+
+/// Phone / Light / Dark. Saved on the phone; the app switches at once.
+class _ThemePicker extends StatelessWidget {
+  const _ThemePicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final settings = AppData.instance.settings;
+    return StreamBuilder<String?>(
+      stream: settings.watch(SettingsRepository.themeMode),
+      builder: (context, snap) {
+        final picker = SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: '',
+              icon: const Icon(Icons.brightness_auto_outlined),
+              label: Text(l.languageSystemShort),
+            ),
+            ButtonSegment(
+              value: 'light',
+              icon: const Icon(Icons.light_mode_outlined),
+              label: Text(l.themeLight),
+            ),
+            ButtonSegment(
+              value: 'dark',
+              icon: const Icon(Icons.dark_mode_outlined),
+              label: Text(l.themeDark),
+            ),
+          ],
+          selected: {snap.data ?? ''},
+          onSelectionChanged: (sel) {
+            final v = sel.first;
+            v.isEmpty
+                ? settings.remove(SettingsRepository.themeMode)
+                : settings.set(SettingsRepository.themeMode, v);
+          },
+        );
+        return _fitPicker(context, picker);
       },
     );
   }

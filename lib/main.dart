@@ -40,6 +40,14 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The chosen theme ('light', 'dark') or null to follow the phone.
+    return StreamBuilder<String?>(
+      stream: AppData.instance.settings.watch(SettingsRepository.themeMode),
+      builder: (context, themeSnap) => _app(themeSnap.data),
+    );
+  }
+
+  Widget _app(String? theme) {
     // The chosen language ('en', 'hi') or null to follow the phone.
     return StreamBuilder<String?>(
       stream: AppData.instance.settings.watch(SettingsRepository.locale),
@@ -50,7 +58,11 @@ class MainApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          themeMode: ThemeMode.system,
+          themeMode: switch (theme) {
+            'light' => ThemeMode.light,
+            'dark' => ThemeMode.dark,
+            _ => ThemeMode.system,
+          },
           locale: code == null ? null : Locale(code),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [

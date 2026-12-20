@@ -1292,17 +1292,47 @@ abstract class AppLocalizations {
   /// **'e.g. Missed a dose, new medicine'**
   String get inrNoteHint;
 
-  /// No description provided for @aboutAndLicences.
+  /// No description provided for @about.
   ///
   /// In en, this message translates to:
-  /// **'About & licences'**
-  String get aboutAndLicences;
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @openSourceLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get openSourceLicences;
+
+  /// No description provided for @builtBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Built by {name}'**
+  String builtBy(String name);
 
   /// No description provided for @languageSystemShort.
   ///
   /// In en, this message translates to:
   /// **'Phone'**
   String get languageSystemShort;
+
+  /// No description provided for @themeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeSection;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
 
   /// No description provided for @otherDose.
   ///

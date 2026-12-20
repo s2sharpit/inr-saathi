@@ -712,10 +712,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get inrNoteHint => 'जैसे खुराक छूटी, नई दवा';
 
   @override
-  String get aboutAndLicences => 'ऐप के बारे में और लाइसेंस';
+  String get about => 'ऐप के बारे में';
+
+  @override
+  String get openSourceLicences => 'ओपन-सोर्स लाइसेंस';
+
+  @override
+  String builtBy(String name) {
+    return '$name द्वारा बनाया गया';
+  }
 
   @override
   String get languageSystemShort => 'फ़ोन';
+
+  @override
+  String get themeSection => 'थीम';
+
+  @override
+  String get themeLight => 'लाइट';
+
+  @override
+  String get themeDark => 'डार्क';
 
   @override
   String get otherDose => 'अन्य खुराक';

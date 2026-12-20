@@ -425,6 +425,9 @@ class SettingsRepository {
   final AppDatabase _db;
 
   static const locale = 'locale';
+
+  /// 'light' or 'dark'; absent to follow the phone.
+  static const themeMode = 'theme_mode';
   static const onboardingDismissed = 'onboarding_dismissed';
   static const backupNudgeSnoozedUntil = 'backup_nudge_snoozed_until';
 

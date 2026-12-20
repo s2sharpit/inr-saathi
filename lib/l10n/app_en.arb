@@ -521,8 +521,20 @@
   },
   "inrNoteLabel": "Note (optional)",
   "inrNoteHint": "e.g. Missed a dose, new medicine",
-  "aboutAndLicences": "About & licences",
+  "about": "About",
+  "openSourceLicences": "Open-source licences",
+  "builtBy": "Built by {name}",
+  "@builtBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "languageSystemShort": "Phone",
+  "themeSection": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
   "otherDose": "Other dose",
   "enterDoseTitle": "Enter dose",
   "doseMgLabel": "Dose (mg)",
