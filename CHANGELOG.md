@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/s2sharpit/inr-saathi/compare/v0.3.0...v0.3.1) (2026-12-20)
+
+
+### Chores
+
+* release 0.3.1 ([05db2b5](https://github.com/s2sharpit/inr-saathi/commit/05db2b550ad0ffb71c50e1cc2792941aa6adfae9))
+
 ## [0.3.0](https://github.com/s2sharpit/heartsafe_inr/compare/v0.2.0...v0.3.0) (2026-12-20)
 
 
