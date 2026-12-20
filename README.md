@@ -2,6 +2,8 @@
 
 A simple, private tracker for people on **warfarin**: log INR test results, mark daily doses, get dose reminders and keep notes for the doctor. Built for India, in **English and Hindi**, Android first.
 
+**[⬇ Download the latest APK](https://github.com/s2sharpit/inr-saathi/releases/latest/download/inr-saathi.apk)** (Android 7.0+). All versions and changes: [Releases](https://github.com/s2sharpit/inr-saathi/releases).
+
 > **Medical disclaimer:** INR Saathi is for tracking only. It does not give dose advice and does not replace a doctor. Always ask your doctor before changing a dose.
 
 ## Features

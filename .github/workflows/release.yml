@@ -148,16 +148,17 @@ jobs:
           mappingFile: ${{ env.MAPPING_FILE }}
 
       # Releases only: a signed APK that can be installed directly, attached
-      # to the GitHub release that release-please just created.
+      # to the GitHub release that release-please just created. The name has
+      # no version so README's .../releases/latest/download/inr-saathi.apk
+      # link always gets the newest one.
       - name: Attach APK to the GitHub release
         if: needs.release-please.outputs.release_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
-          VERSION: ${{ needs.release-please.outputs.version }}
         run: |
           flutter build apk --release --build-number="$VERSION_CODE"
-          apk="build/app/outputs/flutter-apk/inr-saathi-$VERSION.apk"
+          apk="build/app/outputs/flutter-apk/inr-saathi.apk"
           mv build/app/outputs/flutter-apk/app-release.apk "$apk"
           gh release upload "$TAG" "$apk" --clobber
 
