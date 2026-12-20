@@ -143,7 +143,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: dev.s2sharpit.inrsaathi
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          track: ${{ env.TRACK }}
+          tracks: ${{ env.TRACK }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           mappingFile: ${{ env.MAPPING_FILE }}
 
