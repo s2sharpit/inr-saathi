@@ -845,4 +845,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allowAction => 'Allow';
+
+  @override
+  String get entryLockedNotice =>
+      'Entries can be changed for 24 hours after saving. This one is locked to keep your history reliable.';
+
+  @override
+  String editableUntil(String time) {
+    return 'You can change this until $time';
+  }
+
+  @override
+  String get entryNowLocked =>
+      'This entry is now locked and can\'t be changed.';
+
+  @override
+  String get viewInrTitle => 'INR reading';
+
+  @override
+  String viewDoseTitle(String medicine) {
+    return '$medicine dose';
+  }
+
+  @override
+  String get viewNoteTitle => 'Note';
+
+  @override
+  String get savedOnLabel => 'Saved on';
+
+  @override
+  String get close => 'Close';
 }

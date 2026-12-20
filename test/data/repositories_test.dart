@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heartsafe_inr/data/database.dart';
@@ -188,5 +188,53 @@ void main() {
     expect(await settings.get(SettingsRepository.locale), 'en');
     await settings.remove(SettingsRepository.locale);
     expect(await settings.get(SettingsRepository.locale), isNull);
+  });
+
+  test('entries lock 24 hours after they are saved', () async {
+    final old = DateTime.now().subtract(const Duration(hours: 25));
+    final locked = throwsA(isA<EntryLockedException>());
+
+    // INR reading: editable while fresh, locked once backdated.
+    final r = await inr.add(2.5);
+    await inr.update(r, value: 2.6, measuredAt: DateTime.now(), notes: null);
+    await (db.update(db.inrLogs)..where((l) => l.id.equals(r))).write(
+      InrLogsCompanion(createdAt: Value(old)),
+    );
+    await expectLater(
+      inr.update(r, value: 2.7, measuredAt: DateTime.now(), notes: null),
+      locked,
+    );
+    await expectLater(inr.delete(r), locked);
+    expect((await inr.list()).single.value, 2.6);
+
+    // Dose log.
+    await saveProfile();
+    final med = (await meds.list()).single;
+    final d = await meds.logIntake(
+      medicationId: med.id,
+      dosage: 5,
+      taken: true,
+    );
+    await meds.updateLog(d, dosage: 4, intakeDate: DateTime.now());
+    await (db.update(db.medicationLogs)..where((l) => l.id.equals(d))).write(
+      MedicationLogsCompanion(createdAt: Value(old)),
+    );
+    await expectLater(
+      meds.updateLog(d, dosage: 3, intakeDate: DateTime.now()),
+      locked,
+    );
+    await expectLater(meds.deleteLog(d), locked);
+    expect((await meds.listLogs()).single.log.dosage, 4);
+
+    // Note.
+    await notes.add(title: 'Clinic');
+    final n = (await notes.list()).single.id;
+    await notes.update(n, title: 'Clinic visit', content: '');
+    await (db.update(db.healthNotes)..where((x) => x.id.equals(n))).write(
+      HealthNotesCompanion(createdAt: Value(old)),
+    );
+    await expectLater(notes.update(n, title: 'X', content: ''), locked);
+    await expectLater(notes.delete(n), locked);
+    expect((await notes.list()).single.title, 'Clinic visit');
   });
 }

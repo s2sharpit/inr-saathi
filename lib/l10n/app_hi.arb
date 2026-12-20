@@ -231,5 +231,13 @@
   "notificationsBlockedBody": "नोटिफ़िकेशन की अनुमति दें, ताकि INR साथी आपको खुराक याद दिला सके।",
   "exactAlarmsBlockedTitle": "रिमाइंडर देर से आ सकते हैं",
   "exactAlarmsBlockedBody": "INR साथी के लिए \"Alarms & reminders\" चालू करें, ताकि रिमाइंडर समय पर आएँ।",
-  "allowAction": "अनुमति दें"
+  "allowAction": "अनुमति दें",
+  "entryLockedNotice": "एंट्री सेव करने के 24 घंटे तक ही बदली जा सकती है। आपका रिकॉर्ड भरोसेमंद रहे, इसलिए यह एंट्री अब लॉक है।",
+  "editableUntil": "आप इसे {time} तक बदल सकते हैं",
+  "entryNowLocked": "यह एंट्री अब लॉक हो गई है और बदली नहीं जा सकती।",
+  "viewInrTitle": "INR रीडिंग",
+  "viewDoseTitle": "{medicine} की खुराक",
+  "viewNoteTitle": "नोट",
+  "savedOnLabel": "सेव किया",
+  "close": "बंद करें"
 }

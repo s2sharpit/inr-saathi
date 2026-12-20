@@ -826,4 +826,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get allowAction => 'अनुमति दें';
+
+  @override
+  String get entryLockedNotice =>
+      'एंट्री सेव करने के 24 घंटे तक ही बदली जा सकती है। आपका रिकॉर्ड भरोसेमंद रहे, इसलिए यह एंट्री अब लॉक है।';
+
+  @override
+  String editableUntil(String time) {
+    return 'आप इसे $time तक बदल सकते हैं';
+  }
+
+  @override
+  String get entryNowLocked =>
+      'यह एंट्री अब लॉक हो गई है और बदली नहीं जा सकती।';
+
+  @override
+  String get viewInrTitle => 'INR रीडिंग';
+
+  @override
+  String viewDoseTitle(String medicine) {
+    return '$medicine की खुराक';
+  }
+
+  @override
+  String get viewNoteTitle => 'नोट';
+
+  @override
+  String get savedOnLabel => 'सेव किया';
+
+  @override
+  String get close => 'बंद करें';
 }

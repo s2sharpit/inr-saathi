@@ -595,5 +595,27 @@
   "notificationsBlockedBody": "Allow notifications so INR Saathi can remind you to take your dose.",
   "exactAlarmsBlockedTitle": "Reminders may come late",
   "exactAlarmsBlockedBody": "Turn on \"Alarms & reminders\" for INR Saathi so reminders come on time.",
-  "allowAction": "Allow"
+  "allowAction": "Allow",
+  "entryLockedNotice": "Entries can be changed for 24 hours after saving. This one is locked to keep your history reliable.",
+  "editableUntil": "You can change this until {time}",
+  "@editableUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryNowLocked": "This entry is now locked and can't be changed.",
+  "viewInrTitle": "INR reading",
+  "viewDoseTitle": "{medicine} dose",
+  "@viewDoseTitle": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "viewNoteTitle": "Note",
+  "savedOnLabel": "Saved on",
+  "close": "Close"
 }

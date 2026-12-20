@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../theme/inr_band.dart';
 import '../utils/format.dart';
 import '../logic/dose_parse.dart';
+import '../logic/edit_lock.dart';
 import '../utils/input_formatters.dart';
 import 'app_card.dart';
 import 'glass.dart';
@@ -196,9 +197,87 @@ Future<void> _saveAndClose(
     await action();
     navigator.pop();
     messenger.showSnackBar(SnackBar(content: Text(message)));
+  } on EntryLockedException {
+    // The sheet was open while the edit window ran out.
+    navigator.pop();
+    messenger.showSnackBar(SnackBar(content: Text(l.entryNowLocked)));
   } catch (e) {
     onError();
     messenger.showSnackBar(SnackBar(content: Text(l.couldNotSave('$e'))));
+  }
+}
+
+/// "You can change this until …" under an editable entry's title.
+class _EditableUntil extends StatelessWidget {
+  const _EditableUntil(this.createdAt);
+  final DateTime createdAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Text(
+        context.l.editableUntil(fmtDateTime(editableUntil(createdAt))),
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// Read-only view of an entry saved more than [editWindow] ago.
+class _LockedSheet extends StatelessWidget {
+  const _LockedSheet({required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return _SheetScaffold(
+      title: title,
+      children: [
+        ...children,
+        const SizedBox(height: 16),
+        InlineNotice(icon: Icons.lock_outline, text: l.entryLockedNotice),
+        const SizedBox(height: 16),
+        FilledButton.tonal(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.close),
+        ),
+      ],
+    );
+  }
+}
+
+/// One labelled value in a [_LockedSheet].
+class _ReadOnlyField extends StatelessWidget {
+  const _ReadOnlyField({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: theme.colorScheme.onSurfaceVariant),
+      title: Text(
+        label,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      subtitle: Text(value, style: theme.textTheme.bodyLarge),
+    );
   }
 }
 
@@ -323,13 +402,62 @@ class _InrSheetState extends State<_InrSheet> {
     );
   }
 
+  /// Decided once, when the sheet opens.
+  late final bool _locked =
+      _editing && isLocked(widget.existing!.createdAt, DateTime.now());
+
+  Widget _buildLocked(BuildContext context) {
+    final l = context.l;
+    final theme = Theme.of(context);
+    final r = widget.existing!;
+    return _LockedSheet(
+      title: l.viewInrTitle,
+      children: [
+        Text(
+          fmtInr(r.value),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.displayMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 8),
+        StreamBuilder<UserProfile?>(
+          stream: _profile,
+          builder: (context, snap) => Center(
+            child: StatusPill(
+              InrBand.of(
+                r.value,
+                snap.data?.inrMin ?? 2.0,
+                snap.data?.inrMax ?? 3.0,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        _ReadOnlyField(
+          icon: Icons.event_outlined,
+          label: l.measuredLabel,
+          value: fmtDateTime(r.measuredAt),
+        ),
+        if ((r.notes ?? '').isNotEmpty)
+          _ReadOnlyField(
+            icon: Icons.notes_outlined,
+            label: l.inrNoteLabel,
+            value: r.notes!,
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_locked) return _buildLocked(context);
     final l = context.l;
     final theme = Theme.of(context);
     return _SheetScaffold(
       title: _editing ? l.editInrTitle : l.addInrTitle,
       children: [
+        if (_editing) _EditableUntil(widget.existing!.createdAt),
         TextField(
           controller: _value,
           autofocus: !_editing,
@@ -492,12 +620,41 @@ class _NoteSheetState extends State<_NoteSheet> {
     );
   }
 
+  /// Decided once, when the sheet opens.
+  late final bool _locked =
+      _editing && isLocked(widget.existing!.createdAt, DateTime.now());
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    if (_locked) {
+      final n = widget.existing!;
+      return _LockedSheet(
+        title: l.viewNoteTitle,
+        children: [
+          _ReadOnlyField(
+            icon: Icons.title_outlined,
+            label: l.noteTitleLabel,
+            value: n.title,
+          ),
+          if (n.content.isNotEmpty)
+            _ReadOnlyField(
+              icon: Icons.notes_outlined,
+              label: l.noteBodyLabel,
+              value: n.content,
+            ),
+          _ReadOnlyField(
+            icon: Icons.event_outlined,
+            label: l.savedOnLabel,
+            value: fmtDateTime(n.createdAt),
+          ),
+        ],
+      );
+    }
     return _SheetScaffold(
       title: _editing ? l.editNoteTitle : l.addNoteTitle,
       children: [
+        if (_editing) _EditableUntil(widget.existing!.createdAt),
         TextField(
           controller: _title,
           autofocus: !_editing,
@@ -586,17 +743,42 @@ class _DoseLogSheetState extends State<_DoseLogSheet> {
     );
   }
 
+  /// Decided once, when the sheet opens.
+  late final bool _locked = isLocked(
+    widget.entry.log.createdAt,
+    DateTime.now(),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final log = widget.entry.log;
+    if (_locked) {
+      return _LockedSheet(
+        title: l.viewDoseTitle(widget.entry.medicationName),
+        children: [
+          _ReadOnlyField(
+            icon: Icons.medication_outlined,
+            label: l.doseLabel,
+            value: fmtDose(log.dosage),
+          ),
+          _ReadOnlyField(
+            icon: Icons.schedule_outlined,
+            label: l.takenAtLabel,
+            value: fmtDateTime(log.intakeDate),
+          ),
+        ],
+      );
+    }
     final options = {
       ...MedicationRepository.dosagesOf(widget.entry.medication),
-      widget.entry.log.dosage,
+      log.dosage,
       _dose,
     }.toList()..sort();
     return _SheetScaffold(
       title: l.editDoseTitle(widget.entry.medicationName),
       children: [
+        _EditableUntil(log.createdAt),
         Text(l.doseLabel, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         Wrap(

@@ -1489,6 +1489,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get allowAction;
+
+  /// No description provided for @entryLockedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries can be changed for 24 hours after saving. This one is locked to keep your history reliable.'**
+  String get entryLockedNotice;
+
+  /// No description provided for @editableUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this until {time}'**
+  String editableUntil(String time);
+
+  /// No description provided for @entryNowLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is now locked and can\'t be changed.'**
+  String get entryNowLocked;
+
+  /// No description provided for @viewInrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'INR reading'**
+  String get viewInrTitle;
+
+  /// No description provided for @viewDoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{medicine} dose'**
+  String viewDoseTitle(String medicine);
+
+  /// No description provided for @viewNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get viewNoteTitle;
+
+  /// No description provided for @savedOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on'**
+  String get savedOnLabel;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

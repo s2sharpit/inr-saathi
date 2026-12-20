@@ -1,12 +1,40 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../logic/edit_lock.dart';
 import 'database.dart';
 
 export 'database.dart'
     show UserProfile, InrLog, Medication, MedicationLog, HealthNote, Reminder;
 
 String _newId() => const Uuid().v4();
+
+/// Thrown when changing an entry saved more than [editWindow] ago.
+class EntryLockedException implements Exception {
+  const EntryLockedException();
+
+  @override
+  String toString() => 'EntryLockedException';
+}
+
+/// Throws [EntryLockedException] if row [id] of [table] can no longer be
+/// changed. A missing row is left to the update (which then does nothing).
+Future<void> _checkEditable<T extends SyncColumns, D>(
+  AppDatabase db,
+  TableInfo<T, D> table,
+  String id,
+) async {
+  final t = table.asDslTable;
+  final row =
+      await (db.selectOnly(table)
+            ..addColumns([t.createdAt])
+            ..where(t.id.equals(id)))
+          .getSingleOrNull();
+  final createdAt = row?.read(t.createdAt);
+  if (createdAt != null && isLocked(createdAt, DateTime.now())) {
+    throw const EntryLockedException();
+  }
+}
 
 /// Entry point to the app's data. Screens talk to these repositories, never to
 /// the database directly, so a sync layer can be added later without UI changes.
@@ -126,23 +154,28 @@ class InrRepository {
     required double value,
     required DateTime measuredAt,
     required String? notes,
-  }) => (_db.update(_db.inrLogs)..where((l) => l.id.equals(id))).write(
-    InrLogsCompanion(
-      value: Value(value),
-      measuredAt: Value(measuredAt),
-      notes: Value(notes),
-      updatedAt: Value(DateTime.now()),
-    ),
-  );
+  }) async {
+    await _checkEditable(_db, _db.inrLogs, id);
+    await (_db.update(_db.inrLogs)..where((l) => l.id.equals(id))).write(
+      InrLogsCompanion(
+        value: Value(value),
+        measuredAt: Value(measuredAt),
+        notes: Value(notes),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   /// Soft delete, so the deletion can be synced later.
-  Future<void> delete(String id) =>
-      (_db.update(_db.inrLogs)..where((l) => l.id.equals(id))).write(
-        InrLogsCompanion(
-          deletedAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+  Future<void> delete(String id) async {
+    await _checkEditable(_db, _db.inrLogs, id);
+    await (_db.update(_db.inrLogs)..where((l) => l.id.equals(id))).write(
+      InrLogsCompanion(
+        deletedAt: Value(DateTime.now()),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   SimpleSelectStatement<$InrLogsTable, InrLog> _all() => _db.select(_db.inrLogs)
     ..where((l) => l.deletedAt.isNull())
@@ -251,22 +284,27 @@ class MedicationRepository {
     String id, {
     required double dosage,
     required DateTime intakeDate,
-  }) => (_db.update(_db.medicationLogs)..where((l) => l.id.equals(id))).write(
-    MedicationLogsCompanion(
-      dosage: Value(dosage),
-      intakeDate: Value(intakeDate),
-      updatedAt: Value(DateTime.now()),
-    ),
-  );
+  }) async {
+    await _checkEditable(_db, _db.medicationLogs, id);
+    await (_db.update(_db.medicationLogs)..where((l) => l.id.equals(id))).write(
+      MedicationLogsCompanion(
+        dosage: Value(dosage),
+        intakeDate: Value(intakeDate),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   /// Soft delete, so the deletion can be synced later.
-  Future<void> deleteLog(String id) =>
-      (_db.update(_db.medicationLogs)..where((l) => l.id.equals(id))).write(
-        MedicationLogsCompanion(
-          deletedAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+  Future<void> deleteLog(String id) async {
+    await _checkEditable(_db, _db.medicationLogs, id);
+    await (_db.update(_db.medicationLogs)..where((l) => l.id.equals(id))).write(
+      MedicationLogsCompanion(
+        deletedAt: Value(DateTime.now()),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   /// The dose most recently marked as taken for this medication, if any.
   Future<double?> lastDose(String medicationId) async {
@@ -347,22 +385,27 @@ class NoteRepository {
     String id, {
     required String title,
     required String content,
-  }) => (_db.update(_db.healthNotes)..where((n) => n.id.equals(id))).write(
-    HealthNotesCompanion(
-      title: Value(title),
-      content: Value(content),
-      updatedAt: Value(DateTime.now()),
-    ),
-  );
+  }) async {
+    await _checkEditable(_db, _db.healthNotes, id);
+    await (_db.update(_db.healthNotes)..where((n) => n.id.equals(id))).write(
+      HealthNotesCompanion(
+        title: Value(title),
+        content: Value(content),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   /// Soft delete, so the deletion can be synced later.
-  Future<void> delete(String id) =>
-      (_db.update(_db.healthNotes)..where((n) => n.id.equals(id))).write(
-        HealthNotesCompanion(
-          deletedAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+  Future<void> delete(String id) async {
+    await _checkEditable(_db, _db.healthNotes, id);
+    await (_db.update(_db.healthNotes)..where((n) => n.id.equals(id))).write(
+      HealthNotesCompanion(
+        deletedAt: Value(DateTime.now()),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   SimpleSelectStatement<$HealthNotesTable, HealthNote> _all() =>
       _db.select(_db.healthNotes)
