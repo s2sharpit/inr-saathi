@@ -145,6 +145,8 @@ class _DoseCardState extends State<_DoseCard> {
       messenger.showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 6),
+          // A snackbar with an action stays until tapped unless told not to.
+          persist: false,
           content: Text(
             l.doseMarkedTaken(widget.medication.name, fmtDose(dose)),
           ),
