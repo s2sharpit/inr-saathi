@@ -43,7 +43,7 @@ Settings: `release-please-config.json` and `.release-please-manifest.json` (the 
 
 ### 2. GitHub secrets and variables
 
-GitHub → **s2sharpit/heartsafe_inr → Settings → Secrets and variables → Actions**.
+GitHub → **s2sharpit/inr-saathi → Settings → Secrets and variables → Actions**.
 
 Secrets:
 

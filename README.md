@@ -16,7 +16,7 @@ A simple, private tracker for people on **warfarin**: log INR test results, mark
 
 ## Status
 
-The app is in **closed testing** on Google Play (version `0.y.z`). Each version is also published on **[GitHub Releases](https://github.com/s2sharpit/heartsafe_inr/releases)** with its changelog and a signed APK that can be installed directly. Planned work, open questions and the roadmap are in the **[product requirements document](docs/PRD.md)**.
+The app is in **closed testing** on Google Play (version `0.y.z`). Each version is also published on **[GitHub Releases](https://github.com/s2sharpit/inr-saathi/releases)** with its changelog and a signed APK that can be installed directly. Planned work, open questions and the roadmap are in the **[product requirements document](docs/PRD.md)**.
 
 ## Tech stack
 
