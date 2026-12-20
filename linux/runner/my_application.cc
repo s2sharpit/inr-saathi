@@ -46,11 +46,11 @@ static void my_application_activate(GApplication* application) {
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "heartsafe_inr");
+    gtk_header_bar_set_title(header_bar, "INR Saathi");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "heartsafe_inr");
+    gtk_window_set_title(window, "INR Saathi");
   }
 
   gtk_window_set_default_size(window, 1280, 720);

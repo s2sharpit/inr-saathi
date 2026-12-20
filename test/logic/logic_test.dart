@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heartsafe_inr/logic/dose_parse.dart';
-import 'package:heartsafe_inr/logic/dose_status.dart';
-import 'package:heartsafe_inr/logic/ttr.dart';
+import 'package:inrsaathi/logic/dose_parse.dart';
+import 'package:inrsaathi/logic/dose_status.dart';
+import 'package:inrsaathi/logic/ttr.dart';
 
 void main() {
   group('rosendaalTtr', () {

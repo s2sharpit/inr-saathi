@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:heartsafe_inr/data/repositories.dart';
-import 'package:heartsafe_inr/screens/about.dart';
+import 'package:inrsaathi/data/repositories.dart';
+import 'package:inrsaathi/screens/about.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';

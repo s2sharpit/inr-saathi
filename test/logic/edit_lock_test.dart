@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heartsafe_inr/logic/edit_lock.dart';
+import 'package:inrsaathi/logic/edit_lock.dart';
 
 void main() {
   group('edit lock', () {

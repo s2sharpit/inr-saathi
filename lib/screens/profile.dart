@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:heartsafe_inr/widgets/profile_edit_form.dart';
-import 'package:heartsafe_inr/widgets/profile_display_view.dart';
-import 'package:heartsafe_inr/data/repositories.dart';
-import 'package:heartsafe_inr/utils/input_formatters.dart';
-import 'package:heartsafe_inr/l10n/l10n.dart';
-import 'package:heartsafe_inr/widgets/glass.dart';
+import 'package:inrsaathi/widgets/profile_edit_form.dart';
+import 'package:inrsaathi/widgets/profile_display_view.dart';
+import 'package:inrsaathi/data/repositories.dart';
+import 'package:inrsaathi/utils/input_formatters.dart';
+import 'package:inrsaathi/l10n/l10n.dart';
+import 'package:inrsaathi/widgets/glass.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool forceEdit;

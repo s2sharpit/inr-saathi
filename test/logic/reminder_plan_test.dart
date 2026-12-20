@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heartsafe_inr/logic/reminder_plan.dart';
+import 'package:inrsaathi/logic/reminder_plan.dart';
 
 void main() {
   group('planReminders', () {

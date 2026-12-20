@@ -2,6 +2,8 @@
 
 A simple, private tracker for people on **warfarin**: log INR test results, mark daily doses, get dose reminders and keep notes for the doctor. Built for India, in **English and Hindi**, Android first.
 
+**[⬇ Download the latest APK](https://github.com/s2sharpit/inr-saathi/releases/latest/download/inr-saathi.apk)** (Android 7.0+). All versions and changes: [Releases](https://github.com/s2sharpit/inr-saathi/releases).
+
 > **Medical disclaimer:** INR Saathi is for tracking only. It does not give dose advice and does not replace a doctor. Always ask your doctor before changing a dose.
 
 ## Features
@@ -16,7 +18,7 @@ A simple, private tracker for people on **warfarin**: log INR test results, mark
 
 ## Status
 
-The app is in **closed testing** on Google Play (version `0.y.z`). Each version is also published on **[GitHub Releases](https://github.com/s2sharpit/heartsafe_inr/releases)** with its changelog and a signed APK that can be installed directly. Planned work, open questions and the roadmap are in the **[product requirements document](docs/PRD.md)**.
+The app is in **closed testing** on Google Play (version `0.y.z`). Each version is also published on **[GitHub Releases](https://github.com/s2sharpit/inr-saathi/releases)** with its changelog and a signed APK that can be installed directly. Planned work, open questions and the roadmap are in the **[product requirements document](docs/PRD.md)**.
 
 ## Tech stack
 
@@ -46,7 +48,7 @@ test/                 Unit tests for logic and repositories
 docs/                 PRD, release guide, Play Store assets and privacy policy
 ```
 
-The Dart package is still named `heartsafe_inr`, from the app's earlier name. The Android application ID is `dev.s2sharpit.inrsaathi`.
+One identifier is used everywhere: the Dart package `inrsaathi`, the app ID `dev.s2sharpit.inrsaathi` (Android, iOS, macOS, Linux) and the database file `inrsaathi.sqlite`.
 
 ## Getting started
 

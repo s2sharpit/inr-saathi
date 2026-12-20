@@ -10,7 +10,7 @@ to Closed testing. The version stays `0.y.z` until we choose to go to 1.0.
 |---|---|---|
 | Open or update a pull request | `CI` (`.github/workflows/ci.yml`) | Format check, `flutter analyze`, `flutter test`, release build. **Nothing is uploaded.** |
 | Push or merge to `main` | `Release` (`.github/workflows/release.yml`) | Tests, then a signed bundle goes to **Internal testing**. Release-please updates its release PR. |
-| Merge the "chore(main): release 0.x.y" PR | `Release` | Tag `v0.x.y`, GitHub release with the changelog and a signed `inr-saathi-0.x.y.apk` attached, signed bundle goes to **Closed testing** (`alpha`). |
+| Merge the "chore(main): release 0.x.y" PR | `Release` | Tag `v0.x.y`, GitHub release with the changelog and a signed `inr-saathi.apk` attached (the fixed name keeps README's "Download the latest APK" link working), signed bundle goes to **Closed testing** (`alpha`). |
 
 A release run uploads only to Closed testing, not to Internal as well. Internal testers
 still get it, because Play serves the highest available version.
@@ -43,7 +43,7 @@ Settings: `release-please-config.json` and `.release-please-manifest.json` (the 
 
 ### 2. GitHub secrets and variables
 
-GitHub → **s2sharpit/heartsafe_inr → Settings → Secrets and variables → Actions**.
+GitHub → **s2sharpit/inr-saathi → Settings → Secrets and variables → Actions**.
 
 Secrets:
 
